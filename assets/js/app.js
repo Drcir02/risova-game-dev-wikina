@@ -1,17 +1,23 @@
 /*
   Portfolio + wiki shell.
   - Scales the 1920px design canvas to the viewport width.
-  - Hash router (#/ portfolio, #/wiki wiki index, #/wiki/<slug> article panel, #/contribute submission form).
+  - Hash router (#/ portfolio, #/wiki wiki index, #/wiki/<slug> article panel).
+    The Contribute button opens contribute.html (the article editor).
   - Screens switch INSTANTLY: no fades, no animation (the Figma prototype's Smart Animate is intentionally dropped).
-  - All article text is inserted with textContent (never innerHTML).
+  - All article text is inserted with textContent / DOM APIs (never innerHTML); content blocks go through
+    Wiki.blocks.render (assets/js/blocks.js), the same renderer the Contribute preview uses.
 */
 (() => {
   'use strict';
 
   const DESIGN_WIDTH = 1920;
-  const COMPACT = window.matchMedia('(max-width: 1023px)'); // keep in sync with responsive.css
+  // Below this width the fluid layout (responsive.css) replaces the scaled 1:1 canvas. 1320px is where the
+  // smallest body text (16px in the design) still scales to ~11px. Keep in sync with responsive.css.
+  const COMPACT = window.matchMedia('(max-width: 1319px)');
   const WIKI_MIN_HEIGHT = 1671;
   const PANEL_TOP = 147;
+  const PANEL_MIN_HEIGHT = 1524;
+  const PANEL_SIDEBAR_TOP = 411;
   const COLUMN_X = [85, 446, 807, 1168, 1529];
   const CARD = 307;
   const GAP = 54;
@@ -26,15 +32,14 @@
   const portfolio = $('#portfolio');
   const wiki = $('#wiki');
   const panel = $('#article');
-  const contribute = $('#contribute');
   const cardsEl = $('#cards');
   const toPortfolio = $('#to-portfolio');
 
   let articles = [];
 
   /* ---------- scale to viewport ---------- */
-  // >= 1024px: the 1:1 design canvas is scaled to the viewport width.
-  // <  1024px: the fluid single-column layout from responsive.css is used (no scaling).
+  // >= 1320px: the 1:1 design canvas is scaled to the viewport width.
+  // <  1320px: the fluid single-column layout from responsive.css is used (no scaling).
   function fit() {
     stage.style.zoom = COMPACT.matches ? '1' : String(document.documentElement.clientWidth / DESIGN_WIDTH);
   }
@@ -47,6 +52,13 @@
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
+  }
+
+  // Asset paths come from content/articles.json; only accept our own article asset paths.
+  const ASSET_RE = /^content\/articles\/[a-z0-9-]+\/[a-z0-9._\/-]+\.(webp|jpg|jpeg|png)$/;
+  const SLUG_RE = /^[a-z0-9-]+$/;
+  function safeAsset(path) {
+    return typeof path === 'string' && ASSET_RE.test(path) && !path.includes('..') ? path : '';
   }
 
   function initial(name) {
@@ -79,13 +91,13 @@
     if (article.cardBaked && article.card) {
       // The sample card from the design: photo, gradient, title and tool icons are one picture.
       const img = el('img', 'card-img');
-      img.src = article.card;
+      img.src = safeAsset(article.card);
       img.alt = '';
       a.append(img);
     } else {
       const frame = el('span', 'card-frame');
       const img = el('img', 'card-img');
-      img.src = article.card || article.cover;
+      img.src = safeAsset(article.card) || safeAsset(article.cover);
       img.alt = '';
       frame.append(img, el('span', 'card-shade'), el('span', 't-h2 card-title', article.title));
       a.append(frame);
@@ -126,12 +138,12 @@
   /* ---------- article panel ---------- */
   function renderArticle(article) {
     const cover = $('#a-cover');
-    cover.src = article.cover;
+    cover.src = safeAsset(article.cover);
     cover.alt = '';
 
     const author = $('#a-author');
     author.textContent = initial(article.author);
-    author.title = article.author;
+    author.title = article.author || '';
 
     const contributors = $('#a-contributors');
     contributors.textContent = '';
@@ -147,73 +159,80 @@
 
     const content = $('#a-content');
     content.textContent = '';
-    const blocks = article.content || [];
+    const blocks = Array.isArray(article.content) ? article.content : [];
     content.classList.toggle('is-placeholder', blocks.length === 0);
     if (blocks.length === 0) {
       content.append(el('span', 'placeholder-label', 'Volny content'));
+    } else if (window.Wiki && window.Wiki.blocks) {
+      window.Wiki.blocks.render(content, blocks);
     }
-    blocks.forEach((block) => {
-      if (block.type === 'text') {
-        content.append(el('p', 't-p', block.text));
-      } else if (block.type === 'image') {
-        const img = el('img', 'a-image');
-        img.src = block.src;
-        img.alt = block.alt || '';
-        content.append(img);
-      }
+
+    // Sidebar: "Files & Refferences" links (https only), "Apps used", table of contents (= heading texts).
+    const files = $('#a-files');
+    files.textContent = '';
+    (Array.isArray(article.files) ? article.files : []).slice(0, 8).forEach((f) => {
+      let url;
+      try { url = new URL(f && f.url); } catch (e) { return; }
+      if (url.protocol !== 'https:' || url.username || url.password) return;
+      const link = el('a', 't-link', String((f && f.label) || url.hostname).slice(0, 60));
+      link.href = url.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer nofollow ugc';
+      const li = el('li', '');
+      li.append(link);
+      files.append(li);
     });
+    const apps = $('#a-apps');
+    apps.textContent = '';
+    (Array.isArray(article.apps) ? article.apps : []).slice(0, 8).forEach((name) => apps.append(el('li', '', String(name).slice(0, 40))));
 
     const toc = $('#a-toc');
     toc.textContent = '';
-    (article.steps || []).forEach((s) => toc.append(el('li', '', s)));
-    $('.sb-scroll', panel).hidden = !(article.steps && article.steps.length);
+    const steps = Array.isArray(article.steps) ? article.steps : [];
+    steps.slice(0, 40).forEach((step) => toc.append(el('li', '', String(step))));
+    $('.sb-scroll', panel).hidden = steps.length === 0;
+
+    fitPanel();
+  }
+
+  // The black sidebar is absolutely positioned (as in the design); make the panel at least as tall as it.
+  function fitPanel() {
+    panel.style.minHeight = '';
+    if (COMPACT.matches) return;
+    const need = PANEL_SIDEBAR_TOP + $('.sidebar', panel).scrollHeight;
+    if (need > PANEL_MIN_HEIGHT) panel.style.minHeight = need + 'px';
   }
 
   /* ---------- wiki page height ---------- */
-  // The wiki is a fixed-height canvas; make it tall enough for the card grid and for whichever panel is open
-  // (article or contribute form), whose height depends on its content. Fluid layout (< 1024px) uses auto height.
+  // The wiki is a fixed-height canvas; make it tall enough for the card grid and for the open article panel,
+  // whose height depends on its content. The fluid layout (< 1320px) uses auto height.
   function sizeWiki() {
     if (wiki.hidden) return;
     if (COMPACT.matches) { wiki.style.height = ''; return; }
-    const openPanel = !panel.hidden ? panel : !contribute.hidden ? contribute : null;
     const bottom = Number(cardsEl.dataset.bottom || 0) + 85;
-    const panelBottom = openPanel ? PANEL_TOP + openPanel.offsetHeight : 0;
+    const panelBottom = !panel.hidden ? PANEL_TOP + panel.offsetHeight : 0;
     wiki.style.height = Math.max(WIKI_MIN_HEIGHT, bottom, panelBottom) + 'px';
   }
-  if (window.ResizeObserver) {
-    const ro = new ResizeObserver(sizeWiki);
-    ro.observe(panel);
-    ro.observe(contribute);
-  }
+  if (window.ResizeObserver) new ResizeObserver(sizeWiki).observe(panel);
 
   /* ---------- routing (instant) ---------- */
   function route() {
-    const hash = location.hash.replace(/^#/, '');
-    const parts = hash.split('/').filter(Boolean);
-    const isWiki = parts[0] === 'wiki';
-    const isContribute = parts[0] === 'contribute';
-    const onWiki = isWiki || isContribute;
-    const slug = isWiki ? parts[1] : undefined;
+    const parts = location.hash.replace(/^#/, '').split('/').filter(Boolean);
+    const onWiki = parts[0] === 'wiki';
+    const slug = onWiki ? parts[1] : undefined;
     const article = slug ? articles.find((a) => a.slug === slug) : undefined;
-    const openPanel = article ? panel : isContribute ? contribute : null;
 
     portfolio.hidden = onWiki;
     wiki.hidden = !onWiki;
     panel.hidden = !article;
-    contribute.hidden = !isContribute;
-    wiki.classList.toggle('has-panel', !!openPanel);
-    toPortfolio.style.visibility = openPanel ? 'hidden' : '';
+    wiki.classList.toggle('has-panel', !!article);
+    toPortfolio.style.visibility = article ? 'hidden' : '';
 
     if (article) renderArticle(article);
-    if (isContribute && window.Contribute && !contribute.dataset.mounted) {
-      contribute.dataset.mounted = '1';
-      window.Contribute.mount(contribute);
-    }
-
     sizeWiki();
 
     document.title = onWiki
-      ? 'Risova game dev wikina' + (article ? ' – ' + article.title : isContribute ? ' – Contribute' : '')
+      ? 'Risova game dev wikina' + (article ? ' – ' + article.title : '')
       : 'Richard Janiš – Game Dev';
     window.scrollTo(0, 0);
     fit();
@@ -224,13 +243,14 @@
     if (link) event.preventDefault(); // placeholder links: URLs are not in the design yet
   });
   window.addEventListener('hashchange', route);
-  COMPACT.addEventListener('change', () => { fit(); sizeWiki(); });
+  COMPACT.addEventListener('change', () => { fit(); if (!panel.hidden) fitPanel(); sizeWiki(); });
 
   fetch('content/articles.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : { articles: [] }))
     .catch(() => ({ articles: [] }))
     .then((data) => {
-      articles = Array.isArray(data.articles) ? data.articles : [];
+      articles = (Array.isArray(data.articles) ? data.articles : [])
+        .filter((a) => a && SLUG_RE.test(a.slug) && safeAsset(a.cover) && typeof a.title === 'string');
       renderCards();
       route();
     });

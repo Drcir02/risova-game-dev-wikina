@@ -18,13 +18,15 @@
 .label-author { position: absolute; left: 139px; top: 416px; }
 .label-contributors { position: absolute; left: 393px; top: 416px; }
 
+/* Title and main column are in the flow so a long title pushes the content down; min-height keeps the
+   design's two-line spacing (title at 442, intro at 752) for short titles. */
 .a-title {
-  position: absolute; left: 68px; top: 442px; width: 1207px;
+  margin: 442px 0 0 68px; width: 1207px; min-height: 288px; overflow-wrap: anywhere;
   font: 600 96px/144px "Poppins", sans-serif; letter-spacing: -0.96px; color: var(--black);
 }
 
 /* Main column flows (so long submissions grow the panel); margins reproduce the design's spacing. */
-.a-main { margin: 752px 0 0 67px; width: 1189px; padding-bottom: 50px; }
+.a-main { margin: 22px 0 0 67px; width: 1189px; padding-bottom: 50px; }
 .a-block .t-h2 { white-space: nowrap; }
 .a-block .a-text { margin-top: 8.15px; white-space: pre-wrap; }
 .a-content { margin: 37.33px 0 0 1px; width: 1189px; }
@@ -33,16 +35,27 @@
   position: absolute; left: 0; right: 0; top: 267px; text-align: center;
   font: 600 20px/25.8456px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase;
 }
-.a-content .t-p { white-space: pre-wrap; }
-.a-content .t-p + .t-p, .a-content .t-p + .a-image, .a-content .a-image + .t-p, .a-content .a-image + .a-image { margin-top: 16px; }
+/* Content blocks (rendered by assets/js/blocks.js) */
+.a-content > * + * { margin-top: 16px; }
+.a-content .a-heading { margin-top: 32px; }
+.a-content > .a-heading:first-child { margin-top: 0; }
+.a-content .a-list { padding-left: 24px; }
+.a-content .a-list li + li { margin-top: 4px; }
+.a-figure { margin-left: 0; margin-right: 0; }
 .a-content .a-image { display: block; max-width: 100%; height: auto; }
+.a-caption { margin-top: 8px; }
 .a-result { margin-top: 47px; }
 
-.sidebar { position: absolute; left: 1341px; top: 411px; bottom: 0; width: 410px; background: var(--black); color: #fff; }
-.sidebar .sb-files { position: absolute; left: 55px; top: 66px; }
-.sidebar .sb-apps  { position: absolute; left: 55px; top: 272px; }
-.sb-toc { position: absolute; left: 130px; top: 501px; list-style: none; }
-.sb-toc li { font: 600 20px/25.8456px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase; }
+.sidebar { position: absolute; left: 1341px; top: 411px; bottom: 0; width: 410px; padding: 66px 0 40px 55px; background: var(--black); color: #fff; }
+/* Flow layout inside the sidebar; the min-heights reproduce the design's fixed offsets (headings at 66 / 272, contents at 501). */
+.sidebar .t-h2 { position: static; }
+.sb-list { list-style: none; width: 270px; }
+.sb-files-list { min-height: 180.15px; }
+.sb-apps-list { min-height: 203.15px; }
+.sb-list li { margin-top: 8px; font: 400 16px/20.6765px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.16px; overflow-wrap: anywhere; }
+.sb-list a { font: inherit; letter-spacing: inherit; }
+.sb-toc { margin-left: 75px; list-style: none; }
+.sb-toc li { font: 600 20px/25.8456px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase; overflow-wrap: anywhere; }
 .sb-toc li + li { margin-top: 33.1544px; }
 .sb-scroll { position: absolute; left: 355px; top: 490px; width: 5px; height: 313px; background: #fff; }
 .sb-scroll[hidden] { display: none; }
