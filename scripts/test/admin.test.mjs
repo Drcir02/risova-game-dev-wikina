@@ -13,7 +13,7 @@ import { Limiter } from '../../worker/src/limiter.js';
 import { derivePasswordHash, signToken, verifyToken, timingSafeEqualStr, PBKDF2_ITERATIONS } from '../../worker/src/adminCrypto.js';
 import { validateProjects } from '../../worker/src/projectSchema.js';
 import { sniffImage } from '../../worker/src/admin.js';
-import { mkTmp, makeWebp, makeJpeg, makePng, GIF, SVG } from './helpers.mjs';
+import { mkTmp, makeWebp, makeJpeg, makePng, GIF, SVG, makeMeta, writeSubmission, UUID_B } from './helpers.mjs';
 
 if (!globalThis.crypto) globalThis.crypto = crypto.webcrypto;
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -698,6 +698,474 @@ ftest('save: at most 10 pull requests per hour, then 429; a failed PR gives its 
   assert.equal(ok.json.mode, 'pr', ok.text);
   assert.ok([...env2.LIMITER.sql.rows.keys()].some((k) => k.startsWith('ap:')));
   assert.equal([...env2.LIMITER.sql.rows.entries()].find(([k]) => k.startsWith('ap:'))[1].n, 1);
+});
+
+// ---- review of submissions and article management -------------------------------------------------------------------------
+
+/** The files of one valid submission as { path: base64 } plus its id/doc, built with the real fixture writer. */
+function submissionFixture(over = {}) {
+  const root = mkTmp('adminsub');
+  const { id, doc, dir } = writeSubmission(root, { meta: makeMeta(over) });
+  const files = {};
+  const walk = (d, rel) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.isDirectory()) walk(path.join(d, e.name), `${rel}/${e.name}`);
+      else files[`${rel}/${e.name}`] = b64(fs.readFileSync(path.join(d, e.name)));
+    }
+  };
+  walk(dir, `submissions/${id}`);
+  return { id, doc, files };
+}
+const seedSub = async (fx, extra = {}) => control({ op: 'seedPr', branch: `submission/${fx.id}`, files: fx.files, title: `Article: ${fx.doc.title}`, body: 'New wiki article submission.', ...extra });
+const getJson = (pth, token, env) => call(pth, { token, env });
+const post = (pth, token, body, env) => call(pth, { method: 'POST', token, body, env });
+const SUB_B = { title: 'Second one', submissionId: UUID_B };
+const SUB_C = { title: 'Third', submissionId: '1a1c7e22-0b3d-4f5a-8c6d-7e8f9a0b1c2f' };
+
+test('limiter: adminModReserve counts approve/reject/remove together, 30 per window, and gives a slot back', async () => {
+  const sql = fakeSql();
+  const obj = new Limiter({ storage: { sql } });
+  const op = (o, now = 1_800_000_000_000) => obj.fetch(new Request('https://x/', { method: 'POST', body: JSON.stringify({ op: o, now, ipLimit: 30, ipWindowSec: 3600 }) })).then((r) => r.json());
+  for (let i = 0; i < 30; i++) assert.equal((await op('adminModReserve')).ok, true, `slot ${i + 1}`);
+  const over = await op('adminModReserve');
+  assert.equal(over.ok, false);
+  assert.ok(over.retryAfter > 0 && over.retryAfter <= 3600);
+  await op('adminModRelease');
+  assert.equal((await op('adminModReserve')).ok, true, 'a released slot can be used again');
+  assert.equal((await op('adminModReserve', 1_800_000_000_000 + 3600_000)).ok, true, 'a new hour starts fresh');
+  assert.ok([...sql.rows.keys()].some((k) => k.startsWith('am:')));
+});
+
+ftest('review routes: every one needs the token (same 401), wrong methods are 405, bad numbers 404', async () => {
+  const env = baseEnv();
+  const good = await mint(env);
+  for (const [pth, method] of [['/admin/submissions', 'GET'], ['/admin/submissions/1', 'GET'], ['/admin/submissions/1/approve', 'POST'], ['/admin/submissions/1/reject', 'POST'], ['/admin/articles/remove', 'POST']]) {
+    for (const token of [undefined, 'garbage', await mint(env, Date.now() - 3 * 3600_000)]) {
+      const r = await call(pth, { method, token, env, body: method === 'POST' ? {} : undefined });
+      assert.equal(r.res.status, 401, `${method} ${pth}`);
+      assert.equal(r.json.code, 'unauthorized');
+    }
+  }
+  assert.equal((await call('/admin/submissions', { method: 'POST', token: good, env, body: {} })).res.status, 405);
+  assert.equal((await call('/admin/submissions/1/approve', { method: 'GET', token: good, env })).res.status, 405);
+  assert.equal((await call('/admin/articles/remove', { method: 'GET', token: good, env })).res.status, 405);
+  assert.equal((await call('/admin/submissions/abc', { token: good, env })).res.status, 404);
+  assert.equal((await call('/admin/submissions/0', { token: good, env })).res.status, 404);
+  assert.equal((await call('/admin/submissions/1/other', { token: good, env })).res.status, 404);
+  assert.equal((await call('/admin/submissions', { env, origin: 'https://evil.example', token: good })).res.status, 403);
+});
+
+ftest('PAUSED blocks approve, reject and remove (503 closed) but not the read-only list and detail', async () => {
+  const env = baseEnv({ PAUSED: '1' });
+  const token = await mint(env);
+  const fx = submissionFixture();
+  const { pr } = await seedSub(fx);
+  const head = (await fakeState()).refs['heads/main'];
+  assert.equal((await getJson('/admin/submissions', token, env)).res.status, 200);
+  assert.equal((await getJson(`/admin/submissions/${pr}`, token, env)).res.status, 200);
+  for (const r of [await post(`/admin/submissions/${pr}/approve`, token, undefined, env), await post(`/admin/submissions/${pr}/reject`, token, {}, env),
+    await post('/admin/articles/remove', token, { slug: 'demo', baseCommit: head }, env)]) {
+    assert.equal(r.res.status, 503);
+    assert.equal(r.json.code, 'closed');
+  }
+  const st = await fakeState();
+  assert.equal(st.pulls[0].state, 'open');
+  assert.equal(st.requests.filter((q) => ['PUT', 'PATCH', 'DELETE'].includes(q.method)).length, 0);
+});
+
+ftest('GET /admin/submissions: open submission PRs with files and checks, editor PRs apart, published articles of every kind', async () => {
+  const token = await mint();
+  const published = submissionFixture({ title: 'Already live', submissionId: '5a1c7e22-0b3d-4f5a-8c6d-7e8f9a0b1c2e' });
+  await control({ op: 'seedFiles', files: {
+    'content/articles.json': b64(JSON.stringify({ articles: [{ slug: 'old-one', title: 'Old one', date: '2026-01-02T00:00:00Z' }] })),
+    'content/articles/old-one/article.json': b64('{}'), 'content/articles/old-one/cover.webp': b64(webp),
+    'content/articles/loose-folder/article.json': b64('{}'), ...published.files,
+  } });
+  const a = submissionFixture();
+  const b = submissionFixture(SUB_B);
+  const prA = (await seedSub(a, { createdAt: '2026-12-01T10:00:00.000Z' })).pr;
+  const prB = (await seedSub(b, { createdAt: '2026-12-02T10:00:00.000Z' })).pr;
+  const ed = (await control({ op: 'seedPr', branch: 'editor/20260101T120000Z-ab12', files: { 'content/projects.json': b64('{"projects":[]}') }, title: 'Site editor: x' })).pr;
+  await control({ op: 'seedPr', branch: 'feature/other', files: { 'x.txt': b64('x') }, title: 'Owner PR' });
+  await control({ op: 'seedPr', branch: `submission/${'f'.repeat(16)}`, files: { 'x.txt': b64('x') }, title: 'From a fork', headRepo: 'someone/wiki' });
+  await control({ op: 'setChecks', conclusion: 'success' });
+  await control({ op: 'setChecks', sha: (await fakeState()).pulls.find((p) => p.number === prB).headSha, conclusion: 'failure' });
+
+  const r = await getJson('/admin/submissions', token);
+  assert.equal(r.res.status, 200, r.text);
+  assert.equal(r.json.ok, true);
+  assert.deepEqual(r.json.items.map((i) => i.pr), [prB, prA], 'newest first; owner, fork and editor PRs are not submissions');
+  const [ib, ia] = r.json.items;
+  assert.equal(ia.title, `Article: ${a.doc.title}`);
+  assert.equal(ia.createdAt, '2026-12-01T10:00:00.000Z');
+  assert.equal(ia.slug, a.doc.slug);
+  assert.equal(ia.author, 'Ann');
+  assert.equal(ia.state, 'open');
+  assert.equal(ia.valid, true);
+  assert.equal(ia.checks, 'success');
+  assert.equal(ib.checks, 'failure');
+  assert.deepEqual(ia.files.map((f) => f.path).sort(), [`submissions/${a.id}/images/c1.webp`, `submissions/${a.id}/images/i1.jpg`, `submissions/${a.id}/submission.json`]);
+  assert.ok(ia.files.every((f) => f.size > 0));
+  assert.deepEqual(r.json.editorPrs, [{ pr: ed, title: 'Site editor: x', url: `${fake.url}/octo/wiki/pull/${ed}` }]);
+  assert.deepEqual(r.json.articles.map((x) => x.slug), ['loose-folder', 'old-one', published.doc.slug].sort());
+  const old = r.json.articles.find((x) => x.slug === 'old-one');
+  assert.deepEqual(old, { slug: 'old-one', title: 'Old one', path: 'content/articles/old-one', updatedAt: '2026-01-02T00:00:00Z' });
+  const live = r.json.articles.find((x) => x.slug === published.doc.slug);
+  assert.equal(live.title, 'Already live');
+  assert.equal(live.path, `submissions/${published.id}`);
+  assert.ok(!r.text.includes('ghs_'), 'no token in the answer');
+  assert.deepEqual((await fakeState()).violations, []);
+});
+
+ftest('GET /admin/submissions: a PR whose files are not a valid submission is listed with valid:false and no slug', async () => {
+  const token = await mint();
+  const fx = submissionFixture();
+  const bad = { ...fx.files, [`submissions/${fx.id}/submission.json`]: b64('{"nope":true}') };
+  await seedSub({ ...fx, files: bad });
+  const r = await getJson('/admin/submissions', token);
+  assert.equal(r.json.items.length, 1);
+  assert.equal(r.json.items[0].valid, false);
+  assert.equal(r.json.items[0].slug, null);
+  assert.equal(r.json.items[0].checks, 'unknown');
+});
+
+ftest('GET /admin/submissions/<pr>: validated article rebuilt like the build, plain text kept as text, image preview urls on the head sha', async () => {
+  const token = await mint();
+  const fx = submissionFixture();
+  const { pr, sha } = await seedSub(fx);
+  const r = await getJson(`/admin/submissions/${pr}`, token);
+  assert.equal(r.res.status, 200, r.text);
+  assert.equal(r.json.ok, true);
+  assert.equal(r.json.pr, pr);
+  assert.equal(r.json.title, `Article: ${fx.doc.title}`);
+  assert.equal(r.json.body, 'New wiki article submission.');
+  assert.equal(r.json.valid, true);
+  assert.deepEqual(r.json.problems, []);
+  const art = r.json.article;
+  assert.equal(art.slug, fx.doc.slug);
+  assert.equal(art.title, fx.doc.title);
+  assert.ok(art.content.some((b) => b.type === 'text' && b.text === 'Some <b>plain</b> text & List<int>'), 'HTML-looking text is returned as the plain text it is');
+  assert.ok(art.content.some((b) => b.type === 'image' && b.src === `content/articles/${fx.doc.slug}/images/i1.jpg`));
+  assert.equal(art.cover, `content/articles/${fx.doc.slug}/cover.webp`);
+  assert.equal(art.cardBaked, false);
+  assert.deepEqual(r.json.images.map((i) => i.id).sort(), ['c1', 'i1']);
+  const c1 = r.json.images.find((i) => i.id === 'c1');
+  assert.equal(c1.cover, true);
+  assert.equal(c1.path, `submissions/${fx.id}/images/c1.webp`);
+  assert.equal(c1.url, `https://raw.githubusercontent.com/octo/wiki/${sha}/submissions/${fx.id}/images/c1.webp`);
+  assert.equal(c1.size, fx.doc.images.find((i) => i.id === 'c1').bytes);
+  assert.deepEqual(r.json.license, fx.doc.license);
+});
+
+ftest('GET /admin/submissions/<pr>: an invalid submission is reported with problems and never returned as an article', async () => {
+  const token = await mint();
+  const fx = submissionFixture();
+  const doc = JSON.parse(Buffer.from(fx.files[`submissions/${fx.id}/submission.json`], 'base64').toString());
+  const cases = {
+    'not normalised': { ...fx.files, [`submissions/${fx.id}/submission.json`]: b64(JSON.stringify({ ...doc, title: `  ${doc.title}  ` })) },
+    'extra file': { ...fx.files, [`submissions/${fx.id}/page.html`]: b64('<script>alert(1)</script>') },
+    'an image that is not an image': { ...fx.files, [`submissions/${fx.id}/images/i1.jpg`]: b64('<svg onload=alert(1)></svg>') },
+  };
+  for (const [name, files] of Object.entries(cases)) {
+    await fresh();
+    const { pr } = await seedSub({ ...fx, files });
+    const r = await getJson(`/admin/submissions/${pr}`, token);
+    assert.equal(r.res.status, 200, name);
+    assert.equal(r.json.valid, false, name);
+    assert.ok(r.json.problems.length > 0, name);
+    assert.equal(r.json.article, null, name);
+  }
+});
+
+ftest('detail/approve/reject on a PR that is not an open submission: 404 unknown, 400 not_submission for editor, owner, fork and closed PRs', async () => {
+  const token = await mint();
+  const fx = submissionFixture();
+  const ed = (await control({ op: 'seedPr', branch: 'editor/20260101T120000Z-ab12', files: { 'content/projects.json': b64('{"projects":[]}') } })).pr;
+  const owner = (await control({ op: 'seedPr', branch: 'feature/x', files: { 'x.txt': b64('x') } })).pr;
+  const fork = (await control({ op: 'seedPr', branch: `submission/${'e'.repeat(16)}`, files: { 'x.txt': b64('x') }, headRepo: 'someone/wiki' })).pr;
+  const closed = (await seedSub(fx)).pr;
+  await control({ op: 'closePulls' });
+  for (const n of [ed, owner, fork, closed]) {
+    for (const [m, pth, body] of [['GET', `/admin/submissions/${n}`], ['POST', `/admin/submissions/${n}/approve`], ['POST', `/admin/submissions/${n}/reject`, {}]]) {
+      const r = await call(pth, { method: m, token, body });
+      assert.equal(r.res.status, 400, `${m} ${pth}: ${r.text}`);
+      assert.equal(r.json.code, 'not_submission');
+    }
+  }
+  assert.equal((await getJson('/admin/submissions/999', token)).res.status, 404);
+  assert.equal((await post('/admin/submissions/999/approve', token)).json.code, 'not_found');
+  const st = await fakeState();
+  assert.equal(st.requests.filter((q) => ['PUT', 'DELETE', 'PATCH'].includes(q.method) || (q.method === 'POST' && q.path.includes('/comments'))).length, 0, 'nothing was merged, commented or deleted');
+});
+
+ftest('approve: squash-merges a valid submission PR; main gets exactly the submission folder; the PR is merged', async () => {
+  const token = await mint();
+  const fx = submissionFixture();
+  const { pr } = await seedSub(fx);
+  const before = (await fakeState()).refs['heads/main'];
+  const r = await post(`/admin/submissions/${pr}/approve`, token);
+  assert.equal(r.res.status, 200, r.text);
+  assert.equal(r.json.ok, true);
+  assert.equal(r.json.mode, 'merged');
+  const st = await fakeState();
+  assert.equal(r.json.commit, st.refs['heads/main']);
+  assert.notEqual(r.json.commit, before);
+  assert.equal(st.pulls[0].state, 'closed');
+  assert.equal(st.pulls[0].merged, true);
+  const tree = await fakeTree('main');
+  assert.equal(Object.keys(tree).filter((p) => p.startsWith('submissions/')).length, 3);
+  assert.equal(tree[`submissions/${fx.id}/submission.json`].b64, fx.files[`submissions/${fx.id}/submission.json`]);
+  assert.equal(tree['index.html'].b64, b64('<html></html>'), 'nothing else changed');
+  const put = st.requests.find((q) => q.method === 'PUT');
+  assert.match(put.path, new RegExp(`/pulls/${pr}/merge$`));
+  assert.equal(st.requests.filter((q) => q.method === 'DELETE').length, 0);
+  assert.deepEqual(st.violations, []);
+  // the merged PR is gone from the list and the article shows up as published
+  const list = await getJson('/admin/submissions', token);
+  assert.deepEqual(list.json.items, []);
+  assert.deepEqual(list.json.articles.map((a) => a.slug), [fx.doc.slug]);
+});
+
+ftest('approve: refuses (422 invalid_submission) a PR whose files break the submission rules; nothing is merged', async () => {
+  const token = await mint();
+  const fx = submissionFixture();
+  const extra = { ...fx.files, 'index.html': b64('<html>owned</html>') }; // a submission PR must not touch anything else
+  const { pr } = await seedSub({ ...fx, files: extra });
+  const r = await post(`/admin/submissions/${pr}/approve`, token);
+  assert.equal(r.res.status, 422, r.text);
+  assert.equal(r.json.code, 'invalid_submission');
+  assert.ok(r.json.problems.length > 0);
+  // an image with metadata
+  await fresh();
+  const fx2 = submissionFixture();
+  const { pr: pr2 } = await seedSub({ ...fx2, files: { ...fx2.files, [`submissions/${fx2.id}/images/i1.jpg`]: b64(makeJpeg(120, 80, { app1: true })) } });
+  const r2 = await post(`/admin/submissions/${pr2}/approve`, token);
+  assert.equal(r2.res.status, 422, r2.text);
+  const st = await fakeState();
+  assert.equal(st.requests.filter((q) => q.method === 'PUT').length, 0);
+  assert.equal(st.pulls[0].state, 'open');
+});
+
+for (const status of [405, 403, 422]) {
+  ftest(`approve: GitHub refuses the merge (${status}) -> 409 merge_blocked with the PR url, PR untouched, slot given back`, async () => {
+    const env = baseEnv();
+    const token = await mint(env);
+    const fx = submissionFixture();
+    const { pr } = await seedSub(fx);
+    await control({ op: 'blockMerge', status, message: 'At least 1 approving review is required by reviewers with write access.' });
+    const before = (await fakeState()).refs['heads/main'];
+    const r = await post(`/admin/submissions/${pr}/approve`, token, undefined, env);
+    assert.equal(r.res.status, 409, r.text);
+    assert.equal(r.json.ok, false);
+    assert.equal(r.json.code, 'merge_blocked');
+    assert.equal(r.json.url, `${fake.url}/octo/wiki/pull/${pr}`);
+    assert.ok(r.json.message.length > 20);
+    assert.ok(!r.text.includes('approving review'), "GitHub's own text stays in the log");
+    assert.ok(r.logs.some((l) => l.includes('approving review')));
+    const st = await fakeState();
+    assert.equal(st.refs['heads/main'], before);
+    assert.equal(st.pulls[0].state, 'open');
+    assert.equal(st.requests.filter((q) => q.method === 'POST' && /\/pulls\/\d+\/(reviews|comments)/.test(q.path)).length, 0, 'the App never approves its own way through');
+    assert.equal([...env.LIMITER.sql.rows.entries()].find(([k]) => k.startsWith('am:'))[1].n, 0, 'a refused merge does not use up a slot');
+  });
+}
+
+ftest('approve: the head moved after validation (GitHub 409) -> 409 conflict, not a merge', async () => {
+  const token = await mint();
+  const fx = submissionFixture();
+  const { pr } = await seedSub(fx);
+  await control({ op: 'inject', method: 'PUT', path: '/pulls/\\d+/merge', status: 409, body: { message: 'Head branch was modified.' } });
+  const r = await post(`/admin/submissions/${pr}/approve`, token);
+  assert.equal(r.res.status, 409);
+  assert.equal(r.json.code, 'conflict');
+});
+
+ftest('reject: comments (plain text, <=300 chars, no pings or links) and closes the PR; the branch stays', async () => {
+  const env = baseEnv();
+  const token = await mint(env);
+  const fx = submissionFixture();
+  const { pr } = await seedSub(fx);
+  const reason = `Not a fit @owner see #12 <script>alert(1)</script> [x](http://evil.example) \`code\`\n${'long '.repeat(100)}`;
+  const r = await post(`/admin/submissions/${pr}/reject`, token, { reason }, env);
+  assert.equal(r.res.status, 200, r.text);
+  assert.deepEqual(r.json, { ok: true, pr, state: 'closed' });
+  const st = await fakeState();
+  assert.equal(st.pulls[0].state, 'closed');
+  assert.equal(st.pulls[0].merged, false);
+  assert.ok(st.refs[`heads/submission/${fx.id}`], 'branch is never deleted');
+  assert.equal(st.requests.filter((q) => q.method === 'DELETE').length, 0);
+  const c = st.pulls[0].comments;
+  assert.equal(c.length, 1);
+  assert.match(c[0], /^Closed by the site owner\. Reason: Not a fit /);
+  const text = c[0].slice('Closed by the site owner. Reason: '.length);
+  assert.ok(Array.from(text).length <= 300);
+  assert.ok(!/[@<>`[\]]/.test(c[0]) && !/#\d/.test(c[0]), c[0]);
+  assert.ok(!text.includes('\n'));
+  assert.equal(st.requests.filter((q) => q.method === 'PUT').length, 0);
+  assert.equal([...env.LIMITER.sql.rows.entries()].find(([k]) => k.startsWith('am:'))[1].n, 1);
+
+  // no reason, no body at all
+  const fx2 = submissionFixture(SUB_B);
+  const { pr: pr2 } = await seedSub(fx2);
+  const r2 = await post(`/admin/submissions/${pr2}/reject`, token, undefined, env);
+  assert.equal(r2.res.status, 200, r2.text);
+  assert.equal((await fakeState()).pulls[1].comments[0], 'Closed by the site owner.');
+  // bad bodies
+  const fx3 = submissionFixture(SUB_C);
+  const { pr: pr3 } = await seedSub(fx3);
+  for (const body of [{ reason: 5 }, { reason: 'x', extra: 1 }, []]) assert.equal((await post(`/admin/submissions/${pr3}/reject`, token, body, env)).res.status, 400);
+  assert.equal((await fakeState()).pulls[2].state, 'open');
+});
+
+const ART = 'content/articles/demo-article';
+const withArticles = (extra = {}) => ({
+  'content/articles.json': b64(JSON.stringify({ articles: [{ slug: 'demo-article', title: 'Demo article' }, { slug: 'keep-me', title: 'Keep me' }] })),
+  [`${ART}/article.json`]: b64('{}'), [`${ART}/cover.webp`]: b64(webp), [`${ART}/card.webp`]: b64(webp), [`${ART}/images/i1.jpg`]: b64(jpeg),
+  'content/articles/keep-me/article.json': b64('{}'), 'content/articles/keep-me/cover.webp': b64(webp), ...extra,
+});
+
+ftest('remove: one direct commit deletes exactly the article folder and its manifest entry', async () => {
+  const token = await mint();
+  await control({ op: 'seedFiles', files: withArticles() });
+  const base = (await fakeState()).refs['heads/main'];
+  const r = await post('/admin/articles/remove', token, { slug: 'demo-article', baseCommit: base });
+  assert.equal(r.res.status, 200, r.text);
+  assert.equal(r.json.ok, true);
+  assert.equal(r.json.mode, 'direct');
+  const st = await fakeState();
+  assert.equal(r.json.commit, st.refs['heads/main']);
+  assert.equal(r.json.url, `https://github.com/octo/wiki/commit/${r.json.commit}`);
+  assert.deepEqual(st.commits.find((c) => c.sha === r.json.commit).parents, [base]);
+  const tree = await fakeTree('main');
+  assert.deepEqual(Object.keys(tree).filter((p) => p.startsWith(ART)), []);
+  assert.ok(tree['content/articles/keep-me/article.json'] && tree['content/articles/keep-me/cover.webp'], 'other articles are untouched');
+  assert.deepEqual(JSON.parse(Buffer.from(tree['content/articles.json'].b64, 'base64').toString()).articles.map((a) => a.slug), ['keep-me']);
+  assert.ok(tree['content/projects.json'] && tree['index.html'], 'nothing else changed');
+  assert.equal(st.pulls.length, 0);
+  assert.equal(st.requests.filter((q) => q.method === 'DELETE').length, 0);
+  assert.deepEqual(st.violations, []);
+  // a second try: it is gone
+  const again = await post('/admin/articles/remove', token, { slug: 'demo-article', baseCommit: r.json.commit });
+  assert.equal(again.res.status, 404);
+  assert.equal(again.json.code, 'not_found');
+});
+
+ftest('remove: a merged community submission (submissions/<id>/) is removed by its slug', async () => {
+  const token = await mint();
+  const fx = submissionFixture();
+  const fx2 = submissionFixture(SUB_B);
+  await control({ op: 'seedFiles', files: { ...fx.files, ...fx2.files } });
+  const base = (await fakeState()).refs['heads/main'];
+  const r = await post('/admin/articles/remove', token, { slug: fx.doc.slug, baseCommit: base });
+  assert.equal(r.res.status, 200, r.text);
+  assert.equal(r.json.mode, 'direct');
+  const tree = await fakeTree('main');
+  assert.deepEqual(Object.keys(tree).filter((p) => p.startsWith(`submissions/${fx.id}/`)), []);
+  assert.equal(Object.keys(tree).filter((p) => p.startsWith(`submissions/${fx2.id}/`)).length, 3, 'the other submission stays');
+});
+
+for (const status of [422, 403]) {
+  ftest(`remove: main protected (${status}) -> branch editor/... + pull request with only the deletions, main untouched`, async () => {
+    const env = baseEnv();
+    const token = await mint(env);
+    await control({ op: 'seedFiles', files: withArticles() });
+    const base = (await fakeState()).refs['heads/main'];
+    await control({ op: 'protect', status });
+    const mainTree = await fakeTree('main');
+    const r = await post('/admin/articles/remove', token, { slug: 'demo-article', baseCommit: base }, env);
+    assert.equal(r.res.status, 200, r.text);
+    assert.equal(r.json.mode, 'pr');
+    assert.equal(r.json.url, `${fake.url}/octo/wiki/pull/${r.json.pr}`);
+    assert.match(r.json.commit, /^[0-9a-f]{40}$/);
+    const st = await fakeState();
+    assert.equal(st.refs['heads/main'], base);
+    const pr = st.pulls[0];
+    assert.match(pr.headRef, /^editor\/\d{8}T\d{6}Z-[0-9a-f]{4}$/);
+    assert.match(pr.title, /^Site editor: removed article demo-article/);
+    assert.match(pr.body, /`demo-article`/);
+    // the branch differs from main only by the article's files and the manifest (what the paths-guard editor rules allow)
+    const tree = await fakeTree(pr.headRef);
+    const removed = Object.keys(mainTree).filter((p) => !tree[p]).sort();
+    const changed = Object.keys(tree).filter((p) => mainTree[p] && mainTree[p].b64 !== tree[p].b64);
+    assert.deepEqual(removed, ['article.json', 'card.webp', 'cover.webp', 'images/i1.jpg'].map((f) => `${ART}/${f}`).sort());
+    assert.deepEqual(changed, ['content/articles.json']);
+    assert.deepEqual(Object.keys(tree).filter((p) => !mainTree[p]), []);
+    assert.equal([...env.LIMITER.sql.rows.entries()].find(([k]) => k.startsWith('ap:'))[1].n, 1);
+    assert.equal([...env.LIMITER.sql.rows.entries()].find(([k]) => k.startsWith('am:'))[1].n, 1);
+    assert.equal(st.requests.filter((q) => q.method === 'DELETE').length, 0);
+  });
+}
+
+ftest('remove: path allowlist and input checks', async () => {
+  const token = await mint();
+  await control({ op: 'seedFiles', files: withArticles() });
+  const base = (await fakeState()).refs['heads/main'];
+  const rm = (body) => post('/admin/articles/remove', token, body);
+  for (const slug of ['../index', 'a/b', 'Demo', 'demo_article', '', '-x', 'x-', 'a--b', 'x'.repeat(81), 'content/articles/demo-article', '..', '.', 5, null, ['demo-article']]) {
+    const r = await rm({ slug, baseCommit: base });
+    assert.equal(r.res.status, 400, JSON.stringify(slug));
+  }
+  assert.equal((await rm({ slug: 'demo-article' })).res.status, 400, 'baseCommit is required');
+  assert.equal((await rm({ slug: 'demo-article', baseCommit: 'nope' })).res.status, 400);
+  assert.equal((await rm({ slug: 'demo-article', baseCommit: base, path: 'index.html' })).res.status, 400, 'unknown fields are refused');
+  assert.equal((await rm({ slug: 'index', baseCommit: base })).res.status, 404, 'slugs only ever name articles');
+  assert.equal((await rm({ slug: 'unknown-article', baseCommit: base })).json.code, 'not_found');
+  assert.equal((await rm({ slug: 'demo-article', baseCommit: '0'.repeat(40) })).res.status, 409, 'stale base commit');
+  assert.equal((await post('/admin/articles/remove', token, [])).res.status, 400);
+  assert.equal((await fakeState()).refs['heads/main'], base, 'every refusal left main alone');
+
+  // an article folder with a file the editor will not delete: refused as a whole, nothing committed
+  await control({ op: 'seedFiles', files: { [`${ART}/notes (old).txt`]: b64('x') } });
+  const base2 = (await fakeState()).refs['heads/main'];
+  const odd = await rm({ slug: 'demo-article', baseCommit: base2 });
+  assert.equal(odd.res.status, 400, odd.text);
+  assert.equal((await fakeState()).refs['heads/main'], base2);
+
+  // a merged submission is only deleted when every file in its folder is a submission file
+  const fx = submissionFixture();
+  await control({ op: 'seedFiles', files: { ...fx.files, [`submissions/${fx.id}/extra.html`]: b64('<script>1</script>') } });
+  const base3 = (await fakeState()).refs['heads/main'];
+  assert.equal((await rm({ slug: fx.doc.slug, baseCommit: base3 })).res.status, 400);
+  assert.equal((await fakeState()).refs['heads/main'], base3);
+});
+
+ftest('remove/approve/reject share 30 per hour (429, nothing touched) and a failed removal gives its slot back', async () => {
+  const env = baseEnv();
+  const token = await mint(env);
+  await control({ op: 'seedFiles', files: withArticles() });
+  const base = (await fakeState()).refs['heads/main'];
+  const w = Math.floor(Date.now() / 3600_000);
+  env.LIMITER.sql.rows.set(`am:${w}`, { n: 30, exp: (w + 1) * 3600_000 });
+  const r = await post('/admin/articles/remove', token, { slug: 'demo-article', baseCommit: base }, env);
+  assert.equal(r.res.status, 429, r.text);
+  assert.equal(r.json.code, 'rate_limited');
+  assert.ok(Number(r.res.headers.get('retry-after')) > 0);
+  assert.equal((await fakeState()).refs['heads/main'], base);
+
+  const fx = submissionFixture();
+  const { pr } = await seedSub(fx);
+  assert.equal((await post(`/admin/submissions/${pr}/approve`, token, undefined, env)).res.status, 429);
+  assert.equal((await post(`/admin/submissions/${pr}/reject`, token, {}, env)).res.status, 429);
+  const st = await fakeState();
+  assert.equal(st.pulls[0].state, 'open');
+  assert.equal(st.requests.filter((q) => q.method === 'PUT').length, 0);
+
+  env.LIMITER.sql.rows.set(`am:${w}`, { n: 0, exp: (w + 1) * 3600_000 });
+  await control({ op: 'inject', method: 'POST', path: '/git/commits', status: 422, body: { message: 'boom' }, times: 1 });
+  const bad = await post('/admin/articles/remove', token, { slug: 'demo-article', baseCommit: base }, env);
+  assert.ok(bad.res.status >= 400 && bad.res.status !== 429, bad.text);
+  assert.equal(env.LIMITER.sql.rows.get(`am:${w}`).n, 0);
+});
+
+ftest('errors never leak tokens or GitHub text on the review routes', async () => {
+  const token = await mint();
+  const fx = submissionFixture();
+  const { pr } = await seedSub(fx);
+  await control({ op: 'inject', method: 'GET', path: '/pulls/\\d+$', status: 500, body: { message: 'FAKE_GH_SECRET_MARKER boom' }, times: 4 });
+  const r = await getJson(`/admin/submissions/${pr}`, token);
+  assert.equal(r.res.status, 500);
+  assert.equal(r.json.code, 'server');
+  assert.ok(!r.text.includes('FAKE_GH_SECRET_MARKER') && !r.text.includes('ghs_') && !r.text.includes('BEGIN'));
 });
 
 // Node 18's test runner has no top-level after() hook: close the fake in the last test.

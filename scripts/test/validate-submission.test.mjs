@@ -271,3 +271,29 @@ test('paths-guard CLI: editor branch end to end, and the same change from a fork
   assert.equal(r.status, 1);
   assert.match(r.stderr, /index\.html/);
 });
+
+test('paths-guard editor: removing an article may delete its folder (content/articles/<slug>/, submissions/<id>/) and edit content/articles.json, nothing else', () => {
+  const root = mkTmp('editor3');
+  fs.mkdirSync(path.join(root, 'content'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'content', 'articles.json'), '{"articles":[]}\n');
+  const id = 'a'.repeat(16);
+  const ok = [
+    { status: 'M', path: 'content/articles.json' },
+    { status: 'D', path: 'content/articles/demo-article/article.json' }, { status: 'D', path: 'content/articles/demo-article/images/i1.jpg' },
+    { status: 'D', path: `submissions/${id}/submission.json` }, { status: 'D', path: `submissions/${id}/images/c1.webp` },
+  ];
+  assert.deepEqual(validateEditorChanges(ok, { root }).problems, []);
+  const fails = (c) => validateEditorChanges([...ok, c], { root }).problems.length > 0;
+  for (const c of [
+    { status: 'A', path: 'content/articles.json' }, { status: 'D', path: 'content/articles.json' },
+    { status: 'A', path: 'content/articles/demo-article/article.json' }, { status: 'M', path: 'content/articles/demo-article/article.json' },
+    { status: 'A', path: `submissions/${id}/submission.json` }, { status: 'M', path: `submissions/${id}/submission.json` },
+    { status: 'D', path: 'content/articles/../../index.html' }, { status: 'D', path: 'content/articles/demo-article/../x.json' },
+    { status: 'D', path: 'content/articles/Demo/x.json' }, { status: 'D', path: 'content/articles/demo-article//x.json' }, { status: 'D', path: 'content/articles/x.json' },
+    { status: 'D', path: 'index.html' }, { status: 'D', path: '.github/workflows/pr-check.yml' }, { status: 'D', path: 'worker/src/admin.js' },
+    { status: 'D', path: `submissions/${id}/page.html` }, { status: 'D', path: `submissions/${id}/images/sub/x.webp` }, { status: 'D', path: 'submissions/short/submission.json' },
+    { status: 'D', path: 'content/projects.json' },
+  ]) assert.ok(fails(c), `${c.status} ${c.path}`);
+  fs.writeFileSync(path.join(root, 'content', 'articles.json'), 'not json');
+  assert.ok(validateEditorChanges([{ status: 'M', path: 'content/articles.json' }], { root }).problems.some((m) => /not valid JSON/.test(m)));
+});

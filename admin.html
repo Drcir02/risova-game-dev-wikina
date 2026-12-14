@@ -6,13 +6,14 @@
     Content-Security-Policy (meta). No inline script, style or handler anywhere on this page.
     - connect-src: the Worker that holds the admin API (the same address as WIKI_CONFIG.endpoint).
     - img-src blob: = pictures that are uploaded in this session but not published yet.
+    - img-src raw.githubusercontent.com = pictures of a submitted article (Review tab), read from the pull request.
     - frame-src: the live preview can play a YouTube video (privacy-enhanced domain, after a click).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://wiki-submit.janisrisa.workers.dev; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: https://raw.githubusercontent.com; font-src 'self'; connect-src 'self' https://wiki-submit.janisrisa.workers.dev; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Project editor</title>
+  <title>Admin</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -23,14 +24,14 @@
   <link rel="stylesheet" href="assets/css/admin.css">
 </head>
 <body class="ad-body">
-  <a class="ad-skip" href="#form-host">Skip to the editor</a>
+  <a class="ad-skip" href="#panels">Skip to the content</a>
 
   <!-- ====== Sign in ====== -->
   <main class="ad-login" id="view-login" aria-labelledby="login-h">
     <form class="ad-login-box" id="login-form" novalidate>
       <p class="ad-eyebrow">Private</p>
-      <h1 class="ad-h1" id="login-h" tabindex="-1">Project editor</h1>
-      <p class="ad-login-lead" id="login-lead">Sign in to edit the project pages.</p>
+      <h1 class="ad-h1" id="login-h" tabindex="-1">Admin</h1>
+      <p class="ad-login-lead" id="login-lead">Sign in to edit the project pages and review submitted articles.</p>
       <div class="ad-field">
         <label class="ad-label" for="pw">Password</label>
         <input class="ad-in" id="pw" name="pw" type="password" autocomplete="current-password" required aria-describedby="login-msg">
@@ -40,11 +41,19 @@
     </form>
   </main>
 
-  <div class="ad-loading" id="view-loading" role="status" hidden>Loading the projects...</div>
+  <div class="ad-loading" id="view-loading" role="status" hidden>Loading...</div>
 
   <!-- ====== Editor ====== -->
   <div class="ad-app" id="view-app" hidden>
     <header class="ad-top" id="topbar">
+      <div class="ad-tabrow">
+        <div class="ad-tabs" role="tablist" aria-label="Admin areas">
+          <button type="button" class="ad-tab" id="tab-projects" role="tab" aria-selected="true" aria-controls="panel-projects" tabindex="0">Projects</button>
+          <button type="button" class="ad-tab" id="tab-review" role="tab" aria-selected="false" aria-controls="panel-review" tabindex="-1">Review<span class="ad-badge" id="review-badge" hidden></span></button>
+        </div>
+        <button type="button" class="ad-btn is-small" id="logout">Log out</button>
+      </div>
+      <div id="proj-bar">
       <div class="ad-top-row">
         <div class="ad-top-group">
           <label class="ad-vh" for="project-select">Project</label>
@@ -63,11 +72,14 @@
         <button type="button" class="ad-btn is-small ad-problems-btn" id="problems-btn" aria-expanded="false" aria-controls="problems" hidden>0 things to fix</button>
         <div class="ad-top-group ad-top-end">
           <button type="button" class="ad-btn is-primary" id="publish" title="Publish (Ctrl+S)">Publish</button>
-          <button type="button" class="ad-btn is-small" id="logout">Log out</button>
         </div>
       </div>
       <p class="ad-draft-note" id="draft-note"></p>
+      </div>
     </header>
+
+    <div id="panels" tabindex="-1">
+    <div id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
 
     <div class="ad-banner" id="restore-bar" role="region" aria-label="Saved draft" hidden>
       <p id="restore-text"></p>
@@ -99,6 +111,10 @@
         <div class="ad-pv-scroll" id="pv-scroll"></div>
       </aside>
     </div>
+    </div>
+
+    <div id="panel-review" role="tabpanel" aria-labelledby="tab-review" hidden></div>
+    </div>
   </div>
 
   <dialog class="ad-dialog" id="dlg" aria-labelledby="dlg-title">
@@ -108,6 +124,12 @@
   <div class="ad-undo" id="undo-bar" role="status" hidden>
     <span id="undo-text"></span>
     <button type="button" class="ad-btn is-small" id="undo-btn">Undo</button>
+  </div>
+
+  <div class="ad-rv-toast" id="rv-toast" role="status" hidden>
+    <span id="rv-toast-text"></span>
+    <a id="rv-toast-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+    <button type="button" class="ad-btn is-small" id="rv-toast-close">Dismiss</button>
   </div>
 
   <div class="ad-drop" id="drop-overlay" hidden aria-hidden="true">
@@ -127,6 +149,7 @@
   <script src="assets/js/admin/validate.js"></script>
   <script src="assets/js/admin/preview.js"></script>
   <script src="assets/js/admin/forms.js"></script>
+  <script src="assets/js/admin/review.js"></script>
   <script src="assets/js/admin/app.js"></script>
 </body>
 </html>

@@ -3,12 +3,14 @@
   Used by the published article page AND by the live preview on the Contribute page,
   so the preview is exactly what gets published.
 
-  Wiki.blocks.render(containerEl, blocks, { allowBlob: false })
+  Wiki.blocks.render(containerEl, blocks, { allowBlob: false, imageUrl: null })
     blocks: [{type:"heading", text}, {type:"text", text}, {type:"list", ordered, items:[...]},
              {type:"image", src, alt, caption}]
     - DOM APIs and textContent only. Never innerHTML. Unknown block types are skipped.
     - image src must match ^content/articles/<slug>/images/<id>.(webp|jpg)$
       or, only when allowBlob is true (live preview), a blob: URL made by this page.
+    - imageUrl (optional, admin review only): function(src) -> url to show instead of src, or '' to skip that picture.
+      The src is still validated first; without the option nothing changes.
     Returns the number of blocks that were rendered.
 
   Wiki.blocks.headings(blocks)  -> array of heading texts (the derived table of contents)
@@ -68,7 +70,7 @@
     return out;
   }
 
-  function renderOne(block, allowBlob) {
+  function renderOne(block, allowBlob, imageUrl) {
     if (!block || typeof block !== 'object') return [];
     switch (block.type) {
       case 'heading': {
@@ -89,9 +91,11 @@
       }
       case 'image': {
         if (!isSafeSrc(block.src, allowBlob)) return [];
+        var shown = block.src;
+        if (typeof imageUrl === 'function') { shown = imageUrl(block.src); if (typeof shown !== 'string' || !shown) return []; }
         var fig = el('figure', 'a-figure');
         var img = el('img', 'a-image');
-        img.src = block.src;
+        img.src = shown;
         img.alt = str(block.alt, limit('altMax'));
         img.decoding = 'async';
         if (!allowBlob) img.loading = 'lazy';
@@ -111,11 +115,12 @@
 
   function render(containerEl, blocks, options) {
     var allowBlob = !!(options && options.allowBlob === true);
+    var imageUrl = options && typeof options.imageUrl === 'function' ? options.imageUrl : null;
     containerEl.textContent = '';
     if (!Array.isArray(blocks)) return 0;
     var count = 0;
     blocks.slice(0, limit('blocksMax')).forEach(function (block) {
-      var nodes = renderOne(block, allowBlob);
+      var nodes = renderOne(block, allowBlob, imageUrl);
       if (nodes.length) count += 1;
       nodes.forEach(function (n) { containerEl.appendChild(n); });
     });

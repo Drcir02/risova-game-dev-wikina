@@ -536,10 +536,18 @@
       btn.type = 'button';
       btn.setAttribute('aria-label', 'View full size: ' + (item.alt || item.caption || 'image'));
       var img = el('img', imgClass);
-      img.src = shown;
       img.alt = item.alt || '';
       img.decoding = 'async';
-      if (lazy) img.loading = 'lazy';
+      if (lazy) {
+        img.loading = 'lazy'; // before src: set after it, the browser may already have started the download
+        // reserve some height until the file arrives: otherwise every lazy image is 0px tall, all of them sit in
+        // the viewport at once and the browser loads them all immediately
+        img.classList.add('is-pending');
+        var settled = function () { img.classList.remove('is-pending'); };
+        img.addEventListener('load', settled);
+        img.addEventListener('error', settled);
+      }
+      img.src = shown;
       btn.appendChild(img);
       items.push(item);
       btn.addEventListener('click', openFor(item));
@@ -560,10 +568,10 @@
       var title = b.title || 'Gameplay video';
       if (b.poster) {
         var poster = el('img', 'pj-video-poster');
-        poster.src = b.poster;
         poster.alt = '';
         poster.loading = 'lazy';
         poster.decoding = 'async';
+        poster.src = b.poster;
         btn.appendChild(poster);
       } else {
         btn.appendChild(el('span', 't-h2 pj-video-title', title));

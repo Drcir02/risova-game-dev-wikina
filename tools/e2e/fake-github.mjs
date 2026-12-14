@@ -4,12 +4,13 @@
 //   GET  /repos/:o/:r/branches/:name            GET /git/ref(s)/heads/:name   GET /git/matching-refs/...
 //   GET  /git/commits/:sha                      GET /git/trees/:sha           GET /contents/:path
 //   POST /git/blobs | /git/trees | /git/commits | /git/refs                   DELETE /git/refs/heads/:name
-//   POST /pulls     GET /pulls?state=&head=     GET /pulls/:n      POST /issues/:n/labels|comments
+//   POST /pulls     GET /pulls?state=&head=     GET /pulls/:n      PATCH /pulls/:n (state)   GET /pulls/:n/files   PUT /pulls/:n/merge (squash)
+//   POST /issues/:n/labels|comments             GET /commits/:sha/check-runs   (contents: file with base64 content, or the entries of a folder)
 //   GET  /search/issues?q=...                   (minimal, open submission PR count)
 // Test helpers (never used by the Worker):
 //   GET  /__state                 summary: pulls, refs, request log, token/JWT log, violations, injections
 //   GET  /__tree/<branch>         every file of a branch: { path: { mode, b64 } }
-//   POST /__control               { op: reset | inject | clearInjections | seedPulls | closePulls | expireTokens | seedFiles | protect }
+//   POST /__control               { op: reset | inject | clearInjections | seedPulls | seedPr | blockMerge | setChecks | closePulls | expireTokens | seedFiles | protect }
 //
 // Standalone:  node tools/e2e/fake-github.mjs --port 8126 --app-id 12345 --installation 678 \
 //                --repo owner/name --public-key path/to/public.pem
@@ -102,10 +103,10 @@ export function startFakeGithub(opts) {
       body: pr.body,
       user: { login: 'fake-app[bot]', type: 'Bot' },
       labels: pr.labels.map((l) => ({ name: l })),
-      head: { ref: pr.headRef, sha: pr.headSha, label: `${owner}:${pr.headRef}` },
+      head: { ref: pr.headRef, sha: pr.headSha, label: `${owner}:${pr.headRef}`, repo: { full_name: pr.headRepo || repo } },
       base: { ref: pr.baseRef },
       draft: false,
-      merged: false,
+      merged: !!pr.merged,
       created_at: pr.created_at,
     };
   }
@@ -239,6 +240,39 @@ export function startFakeGithub(opts) {
         S.protect = body.status === 0 ? null : { branch: body.branch || 'main', status: body.status || 422, message: body.message || 'Changes must be made through a pull request.' };
         return { ok: true };
       }
+      case 'seedPr': {
+        // { branch, files: { path: base64 | null (delete) }, title?, body?, headRepo? }: a branch one commit ahead of main with these
+        // changes, and an open pull request for it. Returns { pr, sha }.
+        const cur = S.refs.get('heads/main');
+        const map = new Map(S.trees.get(S.commits.get(cur).tree));
+        for (const [p, b64] of Object.entries(body.files || {})) {
+          if (b64 === null) { map.delete(p); continue; }
+          const buf = Buffer.from(b64, 'base64');
+          const bsha = sha1('blob ', String(buf.length), '\0', buf);
+          S.blobs.set(bsha, buf);
+          map.set(p, { mode: '100644', sha: bsha });
+        }
+        const tsha = treeSha(map);
+        S.trees.set(tsha, map);
+        const csha = sha1('commit ', JSON.stringify([tsha, cur, S.commits.size, Date.now(), Math.random()]));
+        S.commits.set(csha, { sha: csha, tree: tsha, parents: [cur], message: 'pr', author: { name: 'seed', date: new Date().toISOString() } });
+        S.refs.set(`heads/${body.branch}`, csha);
+        const pr = { number: S.nextPull++, state: 'open', title: body.title || 'seeded', body: body.body || '', headRef: body.branch, baseRef: 'main', headSha: csha, labels: [], created_at: body.createdAt || new Date().toISOString(), headRepo: body.headRepo, comments: [] };
+        S.pulls.push(pr);
+        return { ok: true, pr: pr.number, sha: csha };
+      }
+      case 'blockMerge':
+        // PUT /pulls/:n/merge fails with this status (default 405 "Pull request is not mergeable"); status:0 turns it off.
+        S.blockMerge = body.status === 0 ? null : { status: body.status || 405, message: body.message || 'Pull request is not mergeable' };
+        return { ok: true };
+      case 'setChecks':
+        // { name?, status?, conclusion?, sha? (default: every PR head) }: check runs reported for commits. status:null removes them.
+        S.checks = S.checks || new Map();
+        for (const sha of body.sha ? [body.sha] : S.pulls.map((x) => x.headSha)) {
+          if (body.status === null) S.checks.delete(sha);
+          else S.checks.set(sha, [{ name: body.name || 'paths-guard', status: body.status || 'completed', conclusion: body.conclusion ?? 'success' }]);
+        }
+        return { ok: true };
       case 'closePulls':
         for (const p of S.pulls) p.state = 'closed';
         return { ok: true };
@@ -266,7 +300,7 @@ export function startFakeGithub(opts) {
           injections: S.injections.map((i) => ({ id: i.id, method: i.method, path: i.path, status: i.status, times: i.times, hits: i.hits })),
           refs: Object.fromEntries(S.refs),
           commits: [...S.commits.values()].map((c) => ({ sha: c.sha, tree: c.tree, parents: c.parents, message: c.message, author: c.author })),
-          pulls: S.pulls.map((p) => ({ ...prObject(p), headRef: p.headRef, headSha: p.headSha })),
+          pulls: S.pulls.map((p) => ({ ...prObject(p), headRef: p.headRef, headSha: p.headSha, comments: p.comments || [] })),
           requests: S.requests,
           counts: { blobs: S.blobs.size, trees: S.trees.size, commits: S.commits.size, openPulls: S.pulls.filter((p) => p.state === 'open').length },
         });
@@ -422,9 +456,20 @@ export function startFakeGithub(opts) {
       if (!c) return finish(404, { message: 'No commit found for the ref ' + ref });
       const want = mm[1].replace(/\/+$/, '');
       const files = flattenTree(c.tree);
-      if (files.has(want)) return finish(200, { type: 'file', path: want, sha: files.get(want).sha });
-      const kids = [...files.keys()].filter((k) => k.startsWith(want + '/'));
-      if (kids.length) return finish(200, kids.map((k) => ({ type: 'file', path: k, sha: files.get(k).sha })));
+      const fileObj = (k) => {
+        const buf = S.blobs.get(files.get(k).sha) || Buffer.alloc(0);
+        return { type: 'file', name: k.split('/').pop(), path: k, sha: files.get(k).sha, size: buf.length };
+      };
+      if (files.has(want)) return finish(200, { ...fileObj(want), encoding: 'base64', content: (S.blobs.get(files.get(want).sha) || Buffer.alloc(0)).toString('base64') });
+      const kids = new Map();
+      for (const k of files.keys()) {
+        if (!k.startsWith(want + '/')) continue;
+        const rest = k.slice(want.length + 1);
+        const first = rest.split('/')[0];
+        if (rest === first) kids.set(first, fileObj(k));
+        else if (!kids.has(first)) kids.set(first, { type: 'dir', name: first, path: `${want}/${first}`, sha: sha1('dir ', want, first), size: 0 });
+      }
+      if (kids.size) return finish(200, [...kids.values()]);
       return finish(404, { message: 'Not Found' });
     }
 
@@ -527,13 +572,65 @@ export function startFakeGithub(opts) {
       const pr = S.pulls.find((x) => x.number === Number(mm[1]));
       return pr ? finish(200, prObject(pr)) : finish(404, { message: 'Not Found' });
     }
+    if ((mm = /^\/pulls\/(\d+)\/files$/.exec(p)) && method === 'GET') {
+      const pr = S.pulls.find((x) => x.number === Number(mm[1]));
+      if (!pr) return finish(404, { message: 'Not Found' });
+      const hc = S.commits.get(pr.headSha);
+      const was = flattenTree(S.commits.get(hc.parents[0] || pr.headSha).tree);
+      const now = flattenTree(hc.tree);
+      const out = [];
+      for (const [k, e] of now) {
+        if (!was.has(k)) out.push({ filename: k, status: 'added', sha: e.sha });
+        else if (was.get(k).sha !== e.sha) out.push({ filename: k, status: 'modified', sha: e.sha });
+      }
+      for (const k of was.keys()) if (!now.has(k)) out.push({ filename: k, status: 'removed' });
+      return finish(200, out);
+    }
+    if ((mm = /^\/pulls\/(\d+)\/merge$/.exec(p)) && method === 'PUT') {
+      const pr = S.pulls.find((x) => x.number === Number(mm[1]));
+      if (!pr) return finish(404, { message: 'Not Found' });
+      if (S.blockMerge) return finish(S.blockMerge.status, { message: S.blockMerge.message });
+      if (pr.state !== 'open') return finish(405, { message: 'Pull Request is not mergeable' });
+      if (body && body.sha && body.sha !== pr.headSha) return finish(409, { message: 'Head branch was modified. Review and try the merge again.' });
+      if (!body || body.merge_method !== 'squash') violation('merge without merge_method squash');
+      // squash: apply the PR's own changes (head vs its parent) on top of the current main
+      const hc = S.commits.get(pr.headSha);
+      const was = flattenTree(S.commits.get(hc.parents[0]).tree);
+      const now = flattenTree(hc.tree);
+      const cur = S.refs.get(`heads/${pr.baseRef}`);
+      const map = new Map(S.trees.get(S.commits.get(cur).tree));
+      for (const [k, e] of now) if (!was.has(k) || was.get(k).sha !== e.sha) map.set(k, e);
+      for (const k of was.keys()) if (!now.has(k)) map.delete(k);
+      const tsha = treeSha(map);
+      S.trees.set(tsha, map);
+      const csha = sha1('commit ', JSON.stringify([tsha, cur, S.commits.size, Date.now(), Math.random()]));
+      S.commits.set(csha, { sha: csha, tree: tsha, parents: [cur], message: String((body && body.commit_title) || 'squash'), author: { name: 'fake-merge', date: new Date().toISOString() } });
+      S.refs.set(`heads/${pr.baseRef}`, csha);
+      pr.state = 'closed';
+      pr.merged = true;
+      return finish(200, { sha: csha, merged: true, message: 'Pull Request successfully merged' });
+    }
+    if ((mm = /^\/pulls\/(\d+)$/.exec(p)) && method === 'PATCH') {
+      const pr = S.pulls.find((x) => x.number === Number(mm[1]));
+      if (!pr) return finish(404, { message: 'Not Found' });
+      if (body && (body.state === 'closed' || body.state === 'open')) pr.state = body.state;
+      return finish(200, prObject(pr));
+    }
+    if ((mm = /^\/commits\/([0-9a-f]{40})\/check-runs$/.exec(p)) && method === 'GET') {
+      const runs = (S.checks && S.checks.get(mm[1])) || [];
+      return finish(200, { total_count: runs.length, check_runs: runs });
+    }
     if ((mm = /^\/issues\/(\d+)\/labels$/.exec(p)) && method === 'POST') {
       const pr = S.pulls.find((x) => x.number === Number(mm[1]));
       if (!pr) return finish(404, { message: 'Not Found' });
       for (const l of (body && body.labels) || []) if (!pr.labels.includes(l)) pr.labels.push(l);
       return finish(200, pr.labels.map((l) => ({ name: l })));
     }
-    if ((mm = /^\/issues\/(\d+)\/comments$/.exec(p)) && method === 'POST') return finish(201, { id: 1, body: body && body.body });
+    if ((mm = /^\/issues\/(\d+)\/comments$/.exec(p)) && method === 'POST') {
+      const pr = S.pulls.find((x) => x.number === Number(mm[1]));
+      if (pr) (pr.comments = pr.comments || []).push(String(body && body.body));
+      return finish(201, { id: 1, body: body && body.body });
+    }
 
     // search (minimal)
     if (pathname === '/search/issues' && method === 'GET') {

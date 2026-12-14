@@ -93,6 +93,26 @@ export class LimiterCore {
     return { ok: true };
   }
 
+  /** Moderation actions (approve, reject, remove article) per hour, all together (key am:<window>). Returns { ok:true } or { ok:false, retryAfter }. */
+  adminModReserve({ now, ipLimit, ipWindowSec }) {
+    this.store.purge(now);
+    const ms = ipWindowSec * 1000;
+    const w = Math.floor(now / ms);
+    const end = (w + 1) * ms;
+    const key = `am:${w}`;
+    const row = this.store.get(key);
+    if (ipLimit > 0 && row && row.n >= ipLimit) return { ok: false, retryAfter: Math.max(1, Math.ceil((end - now) / 1000)) };
+    this.store.put(key, (row ? row.n : 0) + 1, end);
+    return { ok: true };
+  }
+
+  adminModRelease({ now, ipWindowSec }) {
+    const key = `am:${Math.floor(now / (ipWindowSec * 1000))}`;
+    const row = this.store.get(key);
+    if (row && row.n > 0) this.store.put(key, row.n - 1, row.exp);
+    return { ok: true };
+  }
+
   /** Give a reservation back (the submission failed before a PR existed). */
   release({ ip, now, ipLimit, ipWindowSec }) {
     const dayKey = `d:${new Date(now).toISOString().slice(0, 10)}`;
@@ -148,6 +168,8 @@ export class Limiter {
     if (body.op === 'adminRelease') return Response.json(this.core.adminRelease(args));
     if (body.op === 'adminPrReserve') return Response.json(this.core.adminPrReserve(args));
     if (body.op === 'adminPrRelease') return Response.json(this.core.adminPrRelease(args));
+    if (body.op === 'adminModReserve') return Response.json(this.core.adminModReserve(args));
+    if (body.op === 'adminModRelease') return Response.json(this.core.adminModRelease(args));
     if (body.op === 'reserve') return Response.json(this.core.reserve(args));
     if (body.op === 'release') return Response.json(this.core.release(args));
     return Response.json({ ok: false }, { status: 400 });

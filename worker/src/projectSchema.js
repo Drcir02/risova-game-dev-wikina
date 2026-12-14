@@ -77,7 +77,8 @@ export function validateProjects(doc) {
         str(b.caption, `${at}.caption`, { max: 300, multi: true, required: false });
         break;
       case 'gallery': {
-        exact(b, ['type', 'images'], at);
+        exact(b, ['type', 'images', 'aspect'], at);
+        if (b.aspect !== undefined && !['3:2', '4:3', '16:9', '1:1', '2:1'].includes(b.aspect)) err(`${at}.aspect`, 'must be 3:2, 4:3, 16:9, 1:1 or 2:1');
         const list = arr(b.images, `${at}.images`, 12);
         if (list) {
           if (!list.length) err(`${at}.images`, 'needs at least one image');

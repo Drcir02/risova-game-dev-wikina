@@ -49,8 +49,9 @@ const MSG = {
 };
 
 class ApiError extends Error {
-  constructor(status, code, message, retryAfter = null) {
+  constructor(status, code, message, retryAfter = null, extra = null) {
     super(message);
+    this.extra = extra; // optional extra JSON fields for the answer (admin API: url of a pull request)
     this.status = status;
     this.code = code;
     this.retryAfter = retryAfter;
@@ -118,7 +119,7 @@ function reply(request, env, status, body, headers = {}) {
 }
 
 function fail(request, env, err) {
-  const body = { ok: false, code: err.code, message: err.message };
+  const body = { ...(err.extra || {}), ok: false, code: err.code, message: err.message };
   const headers = {};
   if (err.retryAfter) {
     body.retryAfter = err.retryAfter;

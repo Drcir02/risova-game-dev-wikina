@@ -1,5 +1,5 @@
 /*
-  Admin.app - the project editor shell: sign in, loading, view modes, validation, draft autosave, undo toasts,
+  Admin.app - the admin shell (two areas: Projects and Review, switched by tabs): sign in, loading, view modes, validation, draft autosave, undo toasts,
   global picture drop / paste, and publishing (upload pictures, then one commit). No innerHTML anywhere.
 */
 (function () {
@@ -14,6 +14,7 @@
   var appLoaded = false, publishing = false, errors = [], showProblems = false, mode = 'edit';
   var lockTimer = 0, undoTimer = 0, draftSavedAt = 0, draftFailed = false, dragDepth = 0;
   var abortCtl = null;
+  var tab = 'projects';
   var WIDE = window.matchMedia('(min-width: 1320px)');
 
   /* ---------- small helpers ---------- */
@@ -109,7 +110,7 @@
   /* ---------- load ---------- */
 
   async function enter() {
-    if (appLoaded) { showView('app'); return; }   // came back after the session ended: nothing was lost
+    if (appLoaded) { showView('app'); if (A.review) A.review.resume(); return; }   // came back after the session ended: nothing was lost
     showView('loading');
     var state;
     try { state = await A.api.state(); }
@@ -121,7 +122,7 @@
     }
     store.load(state);
     appLoaded = true;
-    $('login-lead').textContent = 'Sign in to edit the project pages.';
+    $('login-lead').textContent = 'Sign in to edit the project pages and review submitted articles.';
     showView('app');
     fillProjects();
     setMode(WIDE.matches ? 'split' : 'edit');
@@ -130,6 +131,34 @@
     refreshPreview();
     updateStatus();
     offerDraft();
+    if (A.review) A.review.start();
+  }
+
+  /* ---------- tabs: Projects | Review ---------- */
+
+  function setTab(next, focus) {
+    if (next !== 'projects' && next !== 'review') return;
+    tab = next;
+    ['projects', 'review'].forEach(function (t) {
+      var b = $('tab-' + t), on = t === tab;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      $('panel-' + t).hidden = !on;
+    });
+    $('proj-bar').hidden = tab !== 'projects';
+    if (tab === 'projects') { setTimeout(function () { A.preview.fit(); }, 0); }
+    else if (A.review) A.review.show();
+    if (focus) $('tab-' + tab).focus();
+  }
+  function onTabKey(e) {
+    var order = ['projects', 'review'], i = order.indexOf(tab), n = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % 2;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i + 1) % 2;
+    else if (e.key === 'Home') n = 0;
+    else if (e.key === 'End') n = 1;
+    if (n < 0) return;
+    e.preventDefault();
+    setTab(order[n], true);
   }
 
   function fillProjects() {
@@ -275,24 +304,24 @@
     }
   }
   async function addLoose(files) {
-    if (!appLoaded) return;
+    if (!appLoaded || tab !== 'projects') return;
     if (mode === 'preview') setMode('edit');
     var r = await forms.addFiles(files);
     if (r.added) say(r.added + (r.added === 1 ? ' picture' : ' pictures') + ' added to section ' + r.section + '. Please describe them.');
     notice(r.errors.length ? r.errors.join(' ') : '');
   }
   function wireDrop() {
-    document.addEventListener('dragenter', function (e) { if (appLoaded && !publishing && hasFiles(e)) { dragDepth++; overlay(true); } });
+    document.addEventListener('dragenter', function (e) { if (appLoaded && tab === 'projects' && !publishing && hasFiles(e)) { dragDepth++; overlay(true); } });
     document.addEventListener('dragover', function (e) { if (appLoaded && hasFiles(e)) { e.preventDefault(); } });
     document.addEventListener('dragleave', function (e) { if (hasFiles(e)) { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) overlay(false); } });
     document.addEventListener('drop', function () { dragDepth = 0; overlay(false); }, true);
     document.addEventListener('drop', function (e) {
-      if (!appLoaded || publishing || !hasFiles(e)) return;
+      if (!appLoaded || tab !== 'projects' || publishing || !hasFiles(e)) return;
       e.preventDefault();
       addLoose(e.dataTransfer.files);
     });
     document.addEventListener('paste', function (e) {
-      if (!appLoaded || $('view-app').hidden || publishing || $('dlg').open) return;
+      if (!appLoaded || tab !== 'projects' || $('view-app').hidden || publishing || $('dlg').open) return;
       var files = Array.prototype.filter.call((e.clipboardData && e.clipboardData.files) || [], function (f) { return /^image\//.test(f.type); });
       if (!files.length) return;
       e.preventDefault();
@@ -515,6 +544,8 @@
       Object.keys(S.pending).concat(Object.keys(S.recent)).forEach(function (p) { try { URL.revokeObjectURL((S.pending[p] || S.recent[p]).url); } catch (e) { /* ignore */ } });
       store.reset();
       appLoaded = false; errors = []; closeDialog(); hideToast();
+      if (A.review) A.review.reset();
+      setTab('projects');
       A.preview.render(null);
       $('restore-bar').hidden = true; $('problems').hidden = true; notice('');
       $('login-lead').textContent = 'You are signed out.'; loginMessage('');
@@ -562,17 +593,21 @@
     ['edit', 'split', 'preview'].forEach(function (m) { $('mode-' + m).addEventListener('click', function () { setMode(m); }); });
     $('publish').addEventListener('click', startPublish);
     $('logout').addEventListener('click', doLogout);
+    $('tab-projects').addEventListener('click', function () { setTab('projects'); });
+    $('tab-review').addEventListener('click', function () { setTab('review'); });
+    $('tab-projects').addEventListener('keydown', onTabKey);
+    $('tab-review').addEventListener('keydown', onTabKey);
     $('notice-close').addEventListener('click', function () { notice(''); });
     $('problems-btn').addEventListener('click', function () {
       showProblems = !showProblems; forms.showRequired(true); forms.decorate(errors); paintProblems();
       if (showProblems) $('problems-h').focus();
     });
     dlg.addEventListener('cancel', function (e) { if (dlg.getAttribute('data-busy') === '1') e.preventDefault(); });
-    dlg.addEventListener('close', function () { if (appLoaded) { var b = $('publish'); if (b && !b.hidden) b.focus(); } });
+    dlg.addEventListener('close', function () { if (appLoaded && tab === 'projects') { var b = $('publish'); if (b && !b.hidden) b.focus(); } });
     WIDE.addEventListener ? WIDE.addEventListener('change', function () { if (appLoaded) setMode(mode === 'split' && !WIDE.matches ? 'edit' : mode); }) : null;
 
     document.addEventListener('keydown', function (e) {
-      if (!appLoaded || $('view-app').hidden) return;
+      if (!appLoaded || tab !== 'projects' || $('view-app').hidden) return;
       var mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
       if (mod && k === 's') { e.preventDefault(); startPublish(); return; }
       var a = document.activeElement, typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
@@ -593,7 +628,7 @@
 
   A.app = {
     dropDone: function () { dragDepth = 0; overlay(false); },
-    enter: enter, state: function () { return { mode: mode, errors: errors, loaded: appLoaded }; }
+    setTab: setTab, enter: enter, state: function () { return { mode: mode, errors: errors, loaded: appLoaded }; }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

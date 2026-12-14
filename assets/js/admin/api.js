@@ -39,6 +39,7 @@
       status: status,
       code: (data && data.code) || (status === 0 ? 'network' : 'http_' + status),
       message: (data && data.message) || '',
+      url: data && typeof data.url === 'string' ? data.url : '',
       retryAfter: retry
     };
   }
@@ -83,6 +84,12 @@
     },
     state: function () { return request('GET', '/admin/state'); },
     blob: function (blob, type, signal) { return request('POST', '/admin/blob', { body: blob, contentType: type, signal: signal }); },
-    save: function (payload, signal) { return request('PUT', '/admin/save', { json: payload, signal: signal }); }
+    save: function (payload, signal) { return request('PUT', '/admin/save', { json: payload, signal: signal }); },
+    /* review: submitted articles and published articles */
+    submissions: function () { return request('GET', '/admin/submissions'); },
+    submission: function (pr) { return request('GET', '/admin/submissions/' + encodeURIComponent(pr)); },
+    approve: function (pr) { return request('POST', '/admin/submissions/' + encodeURIComponent(pr) + '/approve'); },
+    reject: function (pr, reason) { return request('POST', '/admin/submissions/' + encodeURIComponent(pr) + '/reject', { json: reason ? { reason: reason } : {} }); },
+    removeArticle: function (slug, baseCommit) { return request('POST', '/admin/articles/remove', { json: { slug: slug, baseCommit: baseCommit } }); }
   };
 })();
