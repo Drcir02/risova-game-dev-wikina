@@ -43,7 +43,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .project img { width: 100%; height: auto; aspect-ratio: 1751 / 307; }
 
   /* wiki index */
-  .supporter { width: auto !important; }
+  .who-link { width: auto !important; }
   .contribute-btn { width: auto !important; height: 48px; padding: 0 20px; }
   .eyebrow-wiki { margin-top: 24px; }
 
@@ -52,7 +52,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     display: grid; grid-template-columns: 1fr; gap: 40px 24px; padding: 8px 0 24px 24px; /* left: avatars overhang the card by 18px */
   }
   .card { position: relative !important; left: auto !important; top: auto !important; width: 100%; height: auto; aspect-ratio: 1; }
-  .card.placeholder { display: none; } /* the empty design slots only make sense on the wide grid */
+  .card.is-cta { padding: 0 20px; gap: 10px; }
+  .card.is-cta .cta-plus { width: 44px; height: 44px; }
+  .card.is-cta .cta-plus::before { top: 20px; }
+  .card.is-cta .cta-plus::after { left: 20px; }
   .card .card-title { width: calc(100% - 56px); }
   .card .avatar { top: auto !important; bottom: -24px; } /* design: avatars overhang the card bottom by 24px */
 

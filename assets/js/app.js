@@ -109,6 +109,24 @@
     return a;
   }
 
+  // "Share your knowledge" tile: links to the Contribute page.
+  function ctaNode(x, y) {
+    const a = el('a', 'card is-cta');
+    a.href = 'contribute.html';
+    a.style.left = x + 'px';
+    a.style.top = y + 'px';
+    a.setAttribute('aria-labelledby', 'cta-title');
+    a.setAttribute('aria-describedby', 'cta-text');
+    const plus = el('span', 'cta-plus');
+    plus.setAttribute('aria-hidden', 'true');
+    const title = el('span', 't-h2', 'Share your knowledge');
+    title.id = 'cta-title';
+    const text = el('span', 't-p', 'A community wiki by devs, for devs. Write an article and, once it has been read and approved, it appears here.');
+    text.id = 'cta-text';
+    a.append(plus, title, text);
+    return a;
+  }
+
   function renderCards() {
     cardsEl.textContent = '';
     const bottoms = COLUMN_X.map(() => 0);
@@ -116,20 +134,12 @@
       const i = COLUMN_X.indexOf(x);
       bottoms[i] = Math.max(bottoms[i], y + CARD);
     });
-    const placeCount = Math.max(SLOTS.length, articles.length);
     let lowest = 0;
-    for (let i = 0; i < placeCount; i++) {
+    // One tile per article (no empty placeholders), then exactly one call-to-action tile in the next free slot.
+    for (let i = 0; i <= articles.length; i++) {
       const [x, y] = i < SLOTS.length ? SLOTS[i] : slotPosition(i, bottoms);
       if (i >= SLOTS.length) bottoms[COLUMN_X.indexOf(x)] = y + CARD;
-      const article = articles[i];
-      if (article) {
-        cardsEl.append(cardNode(article, x, y));
-      } else {
-        const ph = el('div', 'card placeholder');
-        ph.style.left = x + 'px';
-        ph.style.top = y + 'px';
-        cardsEl.append(ph);
-      }
+      cardsEl.append(i < articles.length ? cardNode(articles[i], x, y) : ctaNode(x, y));
       lowest = Math.max(lowest, y + CARD);
     }
     cardsEl.dataset.bottom = String(lowest);
@@ -218,6 +228,7 @@
   /* ---------- routing (instant) ---------- */
   function route() {
     const parts = location.hash.replace(/^#/, '').split('/').filter(Boolean);
+    if (window.Wiki.projects.route(parts)) return; // #/project/<slug> (assets/js/projects.js)
     const onWiki = parts[0] === 'wiki';
     const slug = onWiki ? parts[1] : undefined;
     const article = slug ? articles.find((a) => a.slug === slug) : undefined;
@@ -238,10 +249,6 @@
     fit();
   }
 
-  document.addEventListener('click', (event) => {
-    const link = event.target.closest('a[data-todo]');
-    if (link) event.preventDefault(); // placeholder links: URLs are not in the design yet
-  });
   window.addEventListener('hashchange', route);
   COMPACT.addEventListener('change', () => { fit(); if (!panel.hidden) fitPanel(); sizeWiki(); });
 
@@ -252,6 +259,6 @@
       articles = (Array.isArray(data.articles) ? data.articles : [])
         .filter((a) => a && SLUG_RE.test(a.slug) && safeAsset(a.cover) && typeof a.title === 'string');
       renderCards();
-      route();
+      window.Wiki.projects.ready.then(route);
     });
 })();

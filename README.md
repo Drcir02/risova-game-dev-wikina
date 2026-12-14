@@ -50,6 +50,22 @@ You read it on GitHub; **merging the PR approves it** (a GitHub Action republish
 **closing the PR rejects it**. Setup steps (Cloudflare account, GitHub token, Pages) are in
 [`setup/OWNER-CHECKLIST.md`](setup/OWNER-CHECKLIST.md).
 
+## Projects
+
+Each project on the portfolio opens its own page at `#/project/<slug>`, read from `content/projects.json`:
+
+```json
+{ "slug": "last-breath", "title": "Last Breath", "itch": "https://vedasir.itch.io/", "blocks": [] }
+```
+
+* **Edit a project:** change `title`, `itch` (an https link, opens in a new tab) or fill `blocks`. `blocks` uses the
+  same blocks as an article (`heading`, `text`, `list`, `image`) and is shown in a grey panel under the title;
+  while it is empty only the title and the itch.io link appear. Image blocks use the article rule:
+  `content/articles/<slug>/images/<id>.webp` (or `.jpg`).
+* **Add a project:** add an entry to `content/projects.json` (slug: lowercase letters, digits, hyphens), and add a banner
+  to the portfolio in `index.html`: copy one `<article class="project">` line, set its image and `href="#/project/<slug>`.
+  A slug that is not in the JSON sends the visitor back to the portfolio.
+
 ## Fonts
 
 * **Poppins** – SIL Open Font License 1.1 (`assets/fonts/OFL-Poppins.txt`).

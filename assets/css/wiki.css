@@ -1,7 +1,7 @@
 /* ---------- Wiki index ---------- */
 #to-portfolio { left: 91px; top: 48px; width: 172px; }
 
-.supporter { position: absolute; left: 1452px; top: 64px; width: 166px; text-align: center; }
+.who-link { position: absolute; left: 1440px; top: 64px; width: 190px; text-align: center; }
 
 .contribute-btn {
   position: absolute; left: 1682px; top: 48px; width: 154px; height: 59px;
@@ -27,6 +27,18 @@
   background: var(--panel);
 }
 .card.is-article { background: transparent; }
+
+/* "Share your knowledge" tile: same size and grey as a card; hover/focus are instant (as .seg / focus ring on Contribute) */
+.card.is-cta {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 0 28px; text-align: center; color: var(--black); border: 4px solid transparent;
+}
+.card.is-cta:hover, .card.is-cta:focus-visible { border-color: var(--button-border); }
+.card.is-cta:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #000; }
+.cta-plus { position: relative; flex: none; width: 56px; height: 56px; }
+.cta-plus::before, .cta-plus::after { content: ""; position: absolute; background: var(--black); }
+.cta-plus::before { left: 0; right: 0; top: 26px; height: 4px; }
+.cta-plus::after { top: 0; bottom: 0; left: 26px; width: 4px; }
 .card .card-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card .card-shade {
   position: absolute; left: -14px; top: -14px; width: 335px; height: 202px;

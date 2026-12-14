@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="assets/css/portfolio.css">
   <link rel="stylesheet" href="assets/css/wiki.css">
   <link rel="stylesheet" href="assets/css/article.css">
+  <link rel="stylesheet" href="assets/css/project.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 <body>
@@ -27,9 +28,9 @@
 
       <nav class="contacts" aria-label="Contact">
         <a class="t-link" href="mailto:janisrisa@seznam.cz">janisrisa@seznam.cz</a>
-        <a class="t-link" href="#" data-todo="linkedin-url">LinkedIn</a>
-        <a class="t-link" href="#" data-todo="artstation-url">ArtStation</a>
-        <a class="t-link" href="#" data-todo="itchio-url">Itch.io</a>
+        <a class="t-link" href="https://www.linkedin.com/in/richard-jani%C5%A1/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="t-link" href="https://www.artstation.com/vertirico" target="_blank" rel="noopener noreferrer">ArtStation</a>
+        <a class="t-link" href="https://vedasir.itch.io/" target="_blank" rel="noopener noreferrer">Itch.io</a>
       </nav>
 
       <p class="t-eyebrow subtitle">Technical artist • UX Designer • Level Designer</p>
@@ -48,9 +49,9 @@
       <p class="t-p intro-portfolio">Welcome, this wiki serves the purpose of.. contribution is open under approval to prevent low effort summary on a topic, to prevent botting and keeping the quality of this wiki. Enjoy :)</p>
 
       <section class="projects" aria-label="Projects">
-        <article class="project"><img src="assets/img/project-1.webp" width="1751" height="307" alt="Last Breath"></article>
-        <article class="project"><img src="assets/img/project-2.webp" width="1751" height="307" alt="Project 2"></article>
-        <article class="project"><img src="assets/img/project-3.webp" width="1751" height="307" alt="Project 3"></article>
+        <article class="project"><a class="project-link" href="#/project/last-breath"><img src="assets/img/project-1.webp" width="1751" height="307" alt="Last Breath"></a></article>
+        <article class="project"><a class="project-link" href="#/project/project-2"><img src="assets/img/project-2.webp" width="1751" height="307" alt="Project 2"></a></article>
+        <article class="project"><a class="project-link" href="#/project/project-3"><img src="assets/img/project-3.webp" width="1751" height="307" alt="Project 3"></a></article>
       </section>
     </main>
 
@@ -61,7 +62,7 @@
         <span class="t-ui">Portfolio</span>
       </a>
 
-      <a class="t-link supporter" href="#" data-todo="supporter-url">Become Supporter</a>
+      <a class="t-link who-link" href="#/">Who's behind this?</a>
       <a class="contribute-btn t-ui" id="to-contribute" href="contribute.html">Contribute</a>
 
       <p class="t-eyebrow eyebrow-wiki">Scholastika</p>
@@ -125,9 +126,25 @@
       </article>
     </main>
 
+    <!-- Project page (#/project/<slug>); filled from content/projects.json by assets/js/projects.js -->
+    <main id="project" class="page" hidden>
+      <a class="nav-btn" id="project-back" href="#/">
+        <img class="arrow" src="assets/img/arrow-left.png" alt="" width="22.75" height="14.75">
+        <span class="t-ui">Portfolio</span>
+      </a>
+
+      <header class="project-head">
+        <h1 class="t-display project-title" id="p-title" tabindex="-1"></h1>
+        <a class="t-link project-itch" id="p-itch" href="https://vedasir.itch.io/" target="_blank" rel="noopener noreferrer" hidden>Itch.io</a>
+      </header>
+
+      <div class="project-body" id="p-body" hidden></div>
+    </main>
+
   </div>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/blocks.js"></script>
+  <script src="assets/js/projects.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
