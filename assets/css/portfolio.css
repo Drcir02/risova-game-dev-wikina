@@ -1,0 +1,20 @@
+/* ---------- Portfolio ---------- */
+#to-wiki { left: 85px; top: 48px; width: 205px; }
+
+.contacts {
+  position: absolute; left: 1652px; top: 64px; width: 184px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 16px;
+}
+
+.subtitle { position: absolute; left: 591px; top: 146px; width: 739px; }
+
+.title-portfolio { position: absolute; left: 0; top: 0; width: 1920px; height: 0; font: inherit; }
+.title-portfolio .w-richard { position: absolute; left: 619px; top: 222px; width: 373px; }
+.title-portfolio .w-janis   { position: absolute; left: 967px; top: 328px; width: 259px; }
+.title-portfolio .word-game { left: 1038px; top: 255px; }
+.title-portfolio .word-dev  { left: 739px;  top: 360px; }
+
+.intro-portfolio { position: absolute; left: 690px; top: 494px; width: 540px; text-align: center; }
+
+.projects { position: absolute; left: 85px; top: 686px; display: flex; flex-direction: column; gap: 54px; }
+.project img { display: block; width: 1751px; height: 307px; }

@@ -1,0 +1,48 @@
+/* ---------- Article panel ---------- */
+.article {
+  position: absolute; left: 85px; top: 147px; width: 1751px; min-height: 1524px;
+  background: var(--panel); color: var(--black);
+}
+.article[hidden] { display: none; }
+.article .cover { position: absolute; left: 0; top: 0; width: 1751px; height: 411px; }
+
+.close-btn {
+  position: absolute; left: 0; top: 0; width: 243px; height: 84px;
+  display: flex; align-items: center; gap: 16px; padding-left: 48px;
+  background: var(--black); border: 4px solid var(--button-border); color: #fff;
+}
+.close-btn .x { flex: none; }
+.close-label { font: 300 36px/48.6px "General Sans", "Poppins", sans-serif; letter-spacing: -0.36px; }
+
+.article .a-author { left: 67px; top: 378px; width: 64px; height: 64px; background-image: url("../img/avatar-64.webp"); }
+.label-author { position: absolute; left: 139px; top: 416px; }
+.label-contributors { position: absolute; left: 393px; top: 416px; }
+
+.a-title {
+  position: absolute; left: 68px; top: 442px; width: 1207px;
+  font: 600 96px/144px "Poppins", sans-serif; letter-spacing: -0.96px; color: var(--black);
+}
+
+/* Main column flows (so long submissions grow the panel); margins reproduce the design's spacing. */
+.a-main { margin: 752px 0 0 67px; width: 1189px; padding-bottom: 50px; }
+.a-block .t-h2 { white-space: nowrap; }
+.a-block .a-text { margin-top: 8.15px; white-space: pre-wrap; }
+.a-content { margin: 37.33px 0 0 1px; width: 1189px; }
+.a-content.is-placeholder { position: relative; height: 528px; background: var(--media); }
+.a-content .placeholder-label {
+  position: absolute; left: 0; right: 0; top: 267px; text-align: center;
+  font: 600 20px/25.8456px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase;
+}
+.a-content .t-p { white-space: pre-wrap; }
+.a-content .t-p + .t-p, .a-content .t-p + .a-image, .a-content .a-image + .t-p, .a-content .a-image + .a-image { margin-top: 16px; }
+.a-content .a-image { display: block; max-width: 100%; height: auto; }
+.a-result { margin-top: 47px; }
+
+.sidebar { position: absolute; left: 1341px; top: 411px; bottom: 0; width: 410px; background: var(--black); color: #fff; }
+.sidebar .sb-files { position: absolute; left: 55px; top: 66px; }
+.sidebar .sb-apps  { position: absolute; left: 55px; top: 272px; }
+.sb-toc { position: absolute; left: 130px; top: 501px; list-style: none; }
+.sb-toc li { font: 600 20px/25.8456px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase; }
+.sb-toc li + li { margin-top: 33.1544px; }
+.sb-scroll { position: absolute; left: 355px; top: 490px; width: 5px; height: 313px; background: #fff; }
+.sb-scroll[hidden] { display: none; }

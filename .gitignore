@@ -1,0 +1,17 @@
+# local tooling (machine-specific paths)
+.mcp.json
+.claude/
+
+# dependencies / build output
+node_modules/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# local research notes
+.research/
+
+# python caches from tools/
+__pycache__/

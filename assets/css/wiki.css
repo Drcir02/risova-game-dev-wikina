@@ -1,0 +1,43 @@
+/* ---------- Wiki index ---------- */
+#to-portfolio { left: 91px; top: 48px; width: 172px; }
+
+.supporter { position: absolute; left: 1452px; top: 64px; width: 166px; text-align: center; }
+
+.contribute {
+  position: absolute; left: 1682px; top: 48px; width: 154px; height: 59px;
+  background: var(--black); color: var(--ink);
+}
+
+.eyebrow-wiki { position: absolute; left: 865px; top: 216px; width: 191px; }
+
+.title-wiki { position: absolute; left: 0; top: 0; width: 1920px; height: 0; font: inherit; }
+.title-wiki .w-risova { position: absolute; left: 650px; top: 292px; width: 320px; }
+.title-wiki .w-wikina { position: absolute; left: 940px; top: 398px; width: 315px; }
+.title-wiki .word-game { left: 1007px; top: 325px; }
+.title-wiki .word-dev  { left: 708px;  top: 430px; }
+
+.intro-wiki { position: absolute; left: 690px; top: 599px; width: 540px; text-align: center; }
+.intro-wiki .t-h2 { margin-bottom: 8px; }
+
+/* Article cards: staggered columns, positions set by app.js */
+.cards { position: absolute; left: 0; top: 0; width: 1920px; height: 0; }
+.card {
+  position: absolute; display: block; width: 307px; height: 307px;
+  background: var(--panel);
+}
+.card.is-article { background: transparent; }
+.card .card-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card .card-shade {
+  position: absolute; left: -14px; top: -14px; width: 335px; height: 202px;
+  background: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0) 100%);
+}
+.card .card-frame { position: absolute; inset: 0; overflow: hidden; background: var(--panel); }
+.card .card-title { position: absolute; left: 28px; top: 24px; width: 250px; color: #fff; }
+
+.avatar {
+  position: absolute; display: grid; place-items: center;
+  border-radius: 50%; background: center / 100% 100% no-repeat;
+  color: #fff; font: 600 24px/31.0147px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.24px; text-transform: uppercase;
+}
+.avatar.lg { width: 64px; height: 64px; background-image: url("../img/avatar-64.webp"); }
+.avatar.sm { width: 47px; height: 47px; background-image: url("../img/avatar-47.webp"); }

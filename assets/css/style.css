@@ -1,0 +1,72 @@
+/*
+  Layout is authored in Figma pixels on a 1920px-wide canvas (1:1 with the design).
+  assets/js/app.js scales the whole stage to the viewport width, so every size below
+  is a design pixel. There are deliberately NO transitions or animations anywhere:
+  screens switch instantly.
+*/
+
+:root {
+  --ink: #e4e6ed;
+  --black: #000;
+  --panel: #d9d9d9;
+  --media: #aaaaaa;
+  --button-border: rgb(204, 102, 0); /* #ff8000 @ 80% over black */
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: #38393d; scroll-behavior: auto; }
+body { background: #38393d; overflow-x: hidden; font-synthesis: none; }
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+#stage { width: 1920px; transform-origin: 0 0; }
+
+.page {
+  position: relative;
+  width: 1920px;
+  overflow: hidden;
+  color: var(--ink);
+  background-color: #38393d;
+  background-repeat: no-repeat;
+  background-position: top left;
+}
+.page[hidden] { display: none; }
+
+#portfolio {
+  height: 1763px;
+  background-image: url("../img/bg-portfolio.webp");
+  background-size: 1920px 1763px;
+}
+#wiki {
+  min-height: 1671px;
+  background-image: url("../img/bg-wiki.webp");
+  background-size: 1920px 1671px;
+  background-color: #929195; /* continues the image's bottom edge if the grid scrolls past it */
+}
+
+/* ---------- Type styles (Figma text styles) ---------- */
+.t-display { font: 600 96px/144px "Poppins", sans-serif; letter-spacing: -0.96px; text-align: center; white-space: nowrap; }
+.t-ui      { font: 600 18px/27px "Poppins", sans-serif; letter-spacing: -0.18px; white-space: nowrap; }
+.t-link    { font: 400 18px/27px "Poppins", sans-serif; letter-spacing: -0.18px; text-decoration: underline; white-space: nowrap; }
+.t-eyebrow { font: 300 24px/36px "Poppins", sans-serif; letter-spacing: 3.6px; text-transform: uppercase; text-align: center; white-space: nowrap; }
+.t-h2      { font: 600 20px/25.8456px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase; }
+.t-p       { font: 400 16px/20.6765px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.16px; }
+.t-label   { font: 300 20px/25.8456px "General Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase; white-space: nowrap; }
+
+/* ---------- Shared pieces ---------- */
+.nav-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 67px;
+  background: var(--black);
+  border: 4px solid var(--button-border);
+  color: var(--ink);
+}
+.nav-btn .arrow { flex: none; margin: 0 -0.875px; }
+
+.word { position: absolute; }

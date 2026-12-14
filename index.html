@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Richard Janiš – Game Dev</title>
+  <link rel="preload" href="assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/poppins-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/portfolio.css">
+  <link rel="stylesheet" href="assets/css/wiki.css">
+  <link rel="stylesheet" href="assets/css/article.css">
+</head>
+<body>
+  <div id="stage">
+
+    <!-- Portfolio (Figma: "Slide 16:9 - 17") -->
+    <main id="portfolio" class="page" hidden>
+      <a class="nav-btn" id="to-wiki" href="#/wiki">
+        <span class="t-ui">Moja wikina</span>
+        <img class="arrow" src="assets/img/arrow-right.png" alt="" width="22.75" height="14.75">
+      </a>
+
+      <nav class="contacts" aria-label="Contact">
+        <a class="t-link" href="mailto:janisrisa@seznam.cz">janisrisa@seznam.cz</a>
+        <a class="t-link" href="#" data-todo="linkedin-url">LinkedIn</a>
+        <a class="t-link" href="#" data-todo="artstation-url">ArtStation</a>
+        <a class="t-link" href="#" data-todo="itchio-url">Itch.io</a>
+      </nav>
+
+      <p class="t-eyebrow subtitle">Technical artist • UX Designer • Level Designer</p>
+
+      <h1 class="title-portfolio" aria-label="Richard game dev Janiš">
+        <span class="t-display w-richard" aria-hidden="true">Richard</span>
+        <img class="word word-game" src="assets/img/word-game.svg" alt="">
+        <img class="word word-dev" src="assets/img/word-dev.svg" alt="">
+        <span class="t-display w-janis" aria-hidden="true">Janiš</span>
+      </h1>
+
+      <p class="t-p intro-portfolio">Welcome, this wiki serves the purpose of.. contribution is open under approval to prevent low effort summary on a topic, to prevent botting and keeping the quality of this wiki. Enjoy :)</p>
+
+      <section class="projects" aria-label="Projects">
+        <article class="project"><img src="assets/img/project-1.webp" width="1751" height="307" alt="Last Breath"></article>
+        <article class="project"><img src="assets/img/project-2.webp" width="1751" height="307" alt="Project 2"></article>
+        <article class="project"><img src="assets/img/project-3.webp" width="1751" height="307" alt="Project 3"></article>
+      </section>
+    </main>
+
+    <!-- Wiki index + article (Figma: "Slide 16:9 - 15" and "Slide 16:9 - 16") -->
+    <main id="wiki" class="page" hidden>
+      <a class="nav-btn" id="to-portfolio" href="#/">
+        <img class="arrow" src="assets/img/arrow-left.png" alt="" width="22.75" height="14.75">
+        <span class="t-ui">Portfolio</span>
+      </a>
+
+      <a class="t-link supporter" href="#" data-todo="supporter-url">Become Supporter</a>
+      <button class="contribute t-ui" id="contribute" type="button">Contribute</button>
+
+      <p class="t-eyebrow eyebrow-wiki">Scholastika</p>
+
+      <h1 class="title-wiki" aria-label="Risova game dev wikina">
+        <span class="t-display w-risova" aria-hidden="true">Risova</span>
+        <img class="word word-game" src="assets/img/word-game.svg" alt="">
+        <img class="word word-dev" src="assets/img/word-dev.svg" alt="">
+        <span class="t-display w-wikina" aria-hidden="true">wikina</span>
+      </h1>
+
+      <div class="intro-wiki">
+        <h2 class="t-h2">What is this? Why am i here?</h2>
+        <p class="t-p">Welcome, this wiki serves the purpose of.. contribution is open under approval to prevent low effort summary on a topic, to prevent botting and keeping the quality of this wiki. Enjoy :)</p>
+      </div>
+
+      <div id="cards" class="cards"></div>
+
+      <!-- Article panel -->
+      <article id="article" class="article" hidden>
+        <img class="cover" id="a-cover" src="" alt="">
+
+        <a class="close-btn" id="close" href="#/wiki">
+          <img class="x" src="assets/img/icon-close.png" alt="" width="31" height="26">
+          <span class="close-label">Close</span>
+        </a>
+
+        <div class="avatar a-author" id="a-author"></div>
+        <span class="t-label label-author">Author</span>
+        <div id="a-contributors"></div>
+        <span class="t-label label-contributors">Contributors</span>
+
+        <h1 class="a-title" id="a-title"></h1>
+
+        <div class="a-main">
+          <section class="a-block a-intro">
+            <h2 class="t-h2">Introduction (What this solves/Teaches)</h2>
+            <div class="t-p a-text" id="a-intro"></div>
+          </section>
+
+          <div class="a-content" id="a-content"></div>
+
+          <section class="a-block a-result">
+            <h2 class="t-h2">Result (Output of this, presentable screen of before after if possible)</h2>
+            <div class="t-p a-text" id="a-result"></div>
+          </section>
+        </div>
+
+        <aside class="sidebar">
+          <h2 class="t-h2 sb-files">Files &amp; Refferences</h2>
+          <h2 class="t-h2 sb-apps">Apps used</h2>
+          <ul class="sb-toc" id="a-toc"></ul>
+          <span class="sb-scroll"></span>
+        </aside>
+      </article>
+    </main>
+
+  </div>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
