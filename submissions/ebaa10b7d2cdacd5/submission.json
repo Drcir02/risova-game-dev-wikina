@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "id": "ebaa10b7d2cdacd5",
+  "submissionId": "31c0b7d6-bf02-4b2f-b8bc-a1fbcad80472",
+  "slug": "setup-test-please-ignore-ebaa10",
+  "receivedAt": "2026-12-14T19:13:50.261Z",
+  "title": "Setup test - please ignore",
+  "author": "Setup test",
+  "cover": {
+    "image": "c1",
+    "alt": ""
+  },
+  "intro": "This is an automatic test of the submission pipeline. It can be closed without merging.",
+  "content": [
+    {
+      "type": "text",
+      "text": "A short body paragraph for the automated pipeline test."
+    }
+  ],
+  "result": "The test finished and the pipeline worked end to end.",
+  "files": [],
+  "apps": [],
+  "license": {
+    "accepted": true,
+    "id": "CC-BY-SA-4.0"
+  },
+  "images": [
+    {
+      "id": "c1",
+      "type": "image/webp",
+      "width": 1200,
+      "height": 500,
+      "bytes": 7268
+    }
+  ]
+}
