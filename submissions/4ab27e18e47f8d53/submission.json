@@ -1,0 +1,117 @@
+{
+  "v": 1,
+  "id": "4ab27e18e47f8d53",
+  "submissionId": "7cc5a74a-583e-4318-83a0-e92ef7a264a3",
+  "slug": "the-making-of-artistic-silhouette-in-unity-4ab27e",
+  "receivedAt": "2026-12-14T19:25:52.555Z",
+  "title": "The making of Artistic Silhouette in unity",
+  "author": "Risa",
+  "cover": {
+    "image": "c1",
+    "alt": "sphere with the effect in unity"
+  },
+  "intro": "Not only that but the whole pipeline with material and model creation.",
+  "content": [
+    {
+      "type": "heading",
+      "text": "Requirement"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "No painting each model seperately",
+        "Optimized for 16 players peer to peer"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Process"
+    },
+    {
+      "type": "text",
+      "text": "We cannot afford painting each model separately since we are small team so I started experimenting in substance designer to find which channels we will use. I wanted to achieve the texture to change its visual based on angle we are looking at it so i tried using metalic which did not quite worked like i imagined but i discovered that it makes the brush strokes so easily editable in the engine and also it adds the paint look at different angle (the classic metalic look which im glad for but i was hoping to get more from it). So I stored brush strokes as metalic map. Now we have so much control over them in the engine using value slider."
+    },
+    {
+      "type": "image",
+      "image": "i2",
+      "alt": "",
+      "caption": ""
+    },
+    {
+      "type": "heading",
+      "text": "Normal map"
+    },
+    {
+      "type": "text",
+      "text": "Classic shadows broke the immersion of painterly look so i though of painterly normal maps from one of our class lessons which i discovered are fairly easy to do in substance designer even tho i didnt saw any video on this topic..\nThis helped me achieve artistic shadows which i was fairlz satisfied with how they looked in unity"
+    },
+    {
+      "type": "image",
+      "image": "i1",
+      "alt": "",
+      "caption": ""
+    },
+    {
+      "type": "heading",
+      "text": "Artistic Outlines"
+    },
+    {
+      "type": "text",
+      "text": "Now to the most crazy part..\nHow to break the rough edges of any object in the scene?\n\nAfter doing a bit of research i came down to conclusion these are the possible solutions:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Fin textures - Disney research",
+        "Artistic outlines - Kalnins",
+        "Brush cards",
+        "Post-process"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "I tried doing post-process in our prototype which didnt give me much hope for this solution\nI also knew brush cards couldnt achieve the look we are going for\nAnd after learning about fin textures (which would be best fit since disney is our inspiration :D) i wasnt sure if the performance of a 16 player peer to peer multiplayer game would be intact..\nSo i went with Artistic outlines - \n\nNow - doesnt work on moving objects yet\ndoesnt work on more then one > doable\nscaling issues and objects with interriors (can walk inside..) are breaking this effect"
+    }
+  ],
+  "result": "Result > TODO: add option to add image to article like before/after",
+  "files": [
+    {
+      "label": "test link google",
+      "url": "https://google.com/"
+    }
+  ],
+  "apps": [
+    "Blender",
+    "Unity",
+    "Claude Code :)"
+  ],
+  "license": {
+    "accepted": true,
+    "id": "CC-BY-SA-4.0"
+  },
+  "images": [
+    {
+      "id": "c1",
+      "type": "image/webp",
+      "width": 1547,
+      "height": 890,
+      "bytes": 27348
+    },
+    {
+      "id": "i2",
+      "type": "image/webp",
+      "width": 1200,
+      "height": 507,
+      "bytes": 3148
+    },
+    {
+      "id": "i1",
+      "type": "image/webp",
+      "width": 600,
+      "height": 254,
+      "bytes": 1950
+    }
+  ]
+}
