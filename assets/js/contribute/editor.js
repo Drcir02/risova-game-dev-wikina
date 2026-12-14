@@ -219,12 +219,14 @@
     if (b.type === 'image') return !!(b.image || (b.alt && b.alt.trim()) || (b.caption && b.caption.trim()));
     return !!norm(b.text).trim();
   }
+  // Same count as the server (scripts/lib/schema.mjs): intro + result + heading/text blocks + list items.
+  // Title and image captions are not part of the 20000.
   function totalChars() {
-    var n = oneLine(state.title).length + state.intro.trim().length + state.result.trim().length;
+    var n = state.intro.trim().length + state.result.trim().length;
     state.blocks.forEach(function (b) {
-      if (b.type === 'heading' || b.type === 'text') n += norm(b.text).trim().length;
+      if (b.type === 'heading') n += oneLine(b.text).length;
+      else if (b.type === 'text') n += norm(b.text).trim().length;
       else if (b.type === 'list') listItems(b).forEach(function (it) { n += it.length; });
-      else if (b.type === 'image') n += (b.caption || '').trim().length;
     });
     return n;
   }
@@ -471,14 +473,15 @@
     return m ? m.name + ' · ' + m.width + ' × ' + m.height + ' · ' + fmtBytes(m.bytes) : '';
   }
 
-  function showNotices(list) {
+  // `heading` overrides the default "could not be added" line (used for notes that are not failures).
+  function showNotices(list, heading) {
     noticesEl.textContent = '';
     if (!list.length) { noticesEl.hidden = true; return; }
     var ul = h('ul');
     list.forEach(function (m) { ul.appendChild(h('li', { text: m })); });
     var dismiss = h('button', { type: 'button', class: 'btn btn-sm', text: 'Dismiss' });
     dismiss.addEventListener('click', function () { showNotices([]); });
-    noticesEl.appendChild(h('p', { text: list.length === 1 ? 'One picture could not be added.' : list.length + ' pictures could not be added.' }));
+    noticesEl.appendChild(h('p', { text: heading || (list.length === 1 ? 'One picture could not be added.' : list.length + ' pictures could not be added.') }));
     noticesEl.appendChild(ul);
     noticesEl.appendChild(dismiss);
     noticesEl.hidden = false;
@@ -508,7 +511,7 @@
       showCoverState();
       var rc = checks.get(coverDz.input); if (rc) setFieldError(coverDz.input, rc, '');
       say('Cover image ready.' + (note ? ' ' + note : ''));
-      if (note) showNotices([note]);
+      if (note) showNotices([note], 'Please note.');
       touch();
     }).catch(function (err) {
       showCoverState();
@@ -1171,6 +1174,7 @@
     $('restore-bar').hidden = true;
     if (W.draft) { try { W.draft.clear(); } catch (e) { /* ignore */ } }
     saveStatus.textContent = 'Nothing saved yet.';
+    if (dirty) saveNow();   // text typed while the prompt was open belongs to the new draft
     say('Draft discarded.');
     $('page-title').focus();
   });
@@ -1412,7 +1416,9 @@
   function sendFailed(err) {
     setSendingUI(false);
     var msg = err && typeof err.message === 'string' && err.message ? err.message : 'Something went wrong while sending.';
-    $('send-error-text').textContent = msg;
+    var cancelled = !!err && err.code === 'aborted';
+    $('send-error-title').textContent = cancelled ? 'Sending was cancelled' : "We couldn't send your article";
+    $('send-error-text').textContent = cancelled ? 'You stopped the upload before it finished.' : msg;
     $('send-error').hidden = false;
     $('send-error').focus();
     $('send-error').scrollIntoView({ block: 'center' });

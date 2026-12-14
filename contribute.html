@@ -14,6 +14,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Write a wiki article – Risova game dev wikina</title>
   <meta name="description" content="Write an article for the wiki. Nothing is published until the owner approves it.">
+  <link rel="icon" href="data:,">
   <link rel="preload" href="assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fonts.css">
@@ -223,7 +224,7 @@
           </div>
 
           <div class="c-senderror" id="send-error" role="alert" tabindex="-1" hidden>
-            <h3 class="t-h2">We couldn't send your article</h3>
+            <h3 class="t-h2" id="send-error-title">We couldn't send your article</h3>
             <p id="send-error-text"></p>
             <p>Your article is still here and saved on this device. Nothing was lost.</p>
             <button type="button" class="btn btn-primary" id="send-retry">Try again</button>

@@ -36,6 +36,7 @@
   font: 600 20px/25.8456px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase;
 }
 /* Content blocks (rendered by assets/js/blocks.js) */
+.a-content .a-text, .a-content .a-list, .a-content .a-caption, .a-content .a-heading, .a-block .a-text { overflow-wrap: anywhere; }
 .a-content > * + * { margin-top: 16px; }
 .a-content .a-heading { margin-top: 32px; }
 .a-content > .a-heading:first-child { margin-top: 0; }
