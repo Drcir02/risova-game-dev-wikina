@@ -28,8 +28,8 @@ GITHUB_REPO = "Drcir02/risova-game-dev-wikina"
 ALLOWED_ORIGIN = "https://drcir02.github.io"
 # From the GitHub App: the App ID (shown on the App's page) and the installation id (the number at the end of
 # https://github.com/settings/installations/<number>). The helper page in setup/github-app/ shows both.
-GITHUB_APP_ID = ""
-GITHUB_INSTALLATION_ID = ""
+GITHUB_APP_ID = "6217965"
+GITHUB_INSTALLATION_ID = "192929683"
 # Kill switch: set to "1" and redeploy (or set it in the Cloudflare dashboard) to answer every submission with "closed".
 PAUSED = ""
 # Optional tuning (defaults shown): submissions per day in total, per visitor per hour, and open unreviewed PRs allowed.

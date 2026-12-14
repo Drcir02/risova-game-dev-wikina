@@ -9,7 +9,7 @@
   contactEmail      Where removal / takedown requests go (shown in the contributor notice).
 */
 window.WIKI_CONFIG = {
-  endpoint: "",
+  endpoint: "https://wiki-submit.janisrisa.workers.dev",
   turnstileSiteKey: "",
   contactEmail: "janisrisa@seznam.cz",
   limits: {
