@@ -12,9 +12,9 @@
   var ID_RE = /^[a-z0-9-]{1,40}$/;
 
   function pathOk(slug, p) {
-    var prefix = 'content/projects/' + slug + '/';
-    if (typeof p !== 'string' || p.indexOf(prefix) !== 0) return false;
-    var name = p.slice(prefix.length);
+    var m = typeof p === 'string' && /^content\/projects\/[a-z0-9-]{1,40}\//.exec(p);
+    if (!m) return false;
+    var name = p.slice(m[0].length);
     return NAME_RE.test(name) && /\.(webp|jpg|png|gif)$/.test(name);
   }
 

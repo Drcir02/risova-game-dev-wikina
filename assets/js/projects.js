@@ -69,8 +69,8 @@
 
   function imagePath(slug, src) {
     if (typeof src !== 'string' || src.length > 300 || src.indexOf('..') !== -1 || src.indexOf('//') !== -1) return '';
-    var prefix = 'content/projects/' + slug + '/';
-    if (src.indexOf(prefix) !== 0 || !IMG_EXT.test(src)) return '';
+    // any project folder is allowed so draft pages can reuse another project's pictures
+    if (!/^content\/projects\/[a-z0-9-]{1,40}\/[A-Za-z0-9_.-]+$/.test(src) || !IMG_EXT.test(src)) return '';
     return /^[A-Za-z0-9_.\/-]+$/.test(src) ? src : '';
   }
 
