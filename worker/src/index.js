@@ -3,6 +3,7 @@
 //   POST /  (or /submit)   multipart/form-data  ->  validates, then opens ONE pull request on GitHub
 //   OPTIONS                                      ->  CORS preflight (the site's own requests need none)
 //   GET /                                        ->  health text
+//   GET /votes, GET /votes?slug=, POST /vote     ->  anonymous article votes (see votes.js)
 //
 // Nothing is published here. The PR adds only submissions/<id>/submission.json and
 // submissions/<id>/images/<imgId>.<webp|jpg>; the owner merges (approve) or closes (reject), and a GitHub Action
@@ -22,7 +23,10 @@ import {
 import { inspectImage } from '../../scripts/lib/images.mjs';
 import { ConfigError, GitHubError, apiBase, installationToken, githubClient } from './github.js';
 
+import { isVotesPath, handleVotes } from './votes.js';
+
 export { Limiter } from './limiter.js';
+export { Votes } from './votes.js';
 
 const REPO_RE = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
 const BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$/;
@@ -70,8 +74,11 @@ async function route(request, env, ctx) {
     if (!originAllowed(request, env)) throw new ApiError(403, 'invalid', MSG.origin);
     return new Response(null, {
       status: 204,
-      headers: { ...cors(request, env), 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' },
+      headers: { ...cors(request, env), 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' },
     });
+  }
+  if (isVotesPath(path) && ['GET', 'HEAD', 'POST'].includes(request.method)) {
+    return handleVotes(request, env, path, { ApiError, reply, originAllowed, truthy, num, sha256Hex });
   }
   if (request.method === 'GET' || request.method === 'HEAD') {
     if (path !== '/') throw new ApiError(404, 'invalid', 'Not found.');

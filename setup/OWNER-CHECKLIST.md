@@ -39,3 +39,14 @@ Do this once, in order. You need Node 18 or newer and a free Cloudflare account.
 10. **Free-tier limits.** Cloudflare Workers Free: 100,000 requests a day, 10 ms of CPU and 50 outgoing calls per request (a submission uses about 15 to 25 calls). Built-in caps: 30 new submissions a day, 5 an hour per visitor, at most 20 unreviewed pull requests (change with `DAILY_LIMIT`, `IP_LIMIT_PER_HOUR`, `MAX_OPEN_PRS`). GitHub: Actions and Pages are free for a public repository. If very large articles fail with a Cloudflare "1102" error in `wrangler tail`, the 10 ms CPU limit was hit: ask Claude to switch to the lighter upload variant, or use the $5 paid plan.
 
 If Cloudflare ever stops working or you delete the Worker, the site stays up on GitHub Pages exactly as it is and all published articles stay. Only new submissions stop (visitors see an error message).
+
+## Article votes (up / down, anonymous)
+
+The same Worker also counts thumbs up and down on articles. Visitors need no account. Do this once after the code is merged:
+
+1. **Set the salt.** In `worker/`: `node node_modules\wrangler\bin\wrangler.js secret put VOTE_SALT`, then paste any long random string (40 or more characters) and press Enter. Keep it private and do not change it later: changing it makes everyone's earlier votes look like new voters. Without it the Worker still works, using a built-in fallback string, so please set it before launch.
+2. **Deploy** as in step 4 (`node node_modules\wrangler\bin\wrangler.js deploy`). The first deploy applies the new `v2` migration that creates the `Votes` storage. Nothing else to configure.
+
+Endpoints (on the Worker address): `GET /votes` (all counts), `GET /votes?slug=<article>` (counts and the caller's own vote), `POST /vote` with `{"slug":"...","value":1}` where value is 1 (up), -1 (down) or 0 (remove my vote). Only slugs listed in the published `content/articles.json` (`SITE_URL` in `wrangler.toml`) are accepted.
+
+How it works and its limits: a voter is the SHA-256 hash of the visitor's IP address and browser string plus `VOTE_SALT`; the IP itself is never stored. One vote per voter per article. Caps (change in `wrangler.toml` `[vars]`, then deploy): `VOTE_VOTER_PER_HOUR` (60 changes per voter per hour), `VOTE_DAILY_CAP` (5000 vote changes a day in total), `VOTE_MAX_ROWS` (200000 stored votes). The `PAUSED` kill switch also closes voting. Because the voter is derived from the connection, people sharing one network and browser type count as one voter, and anyone can vote again from another network; this is a friendly rating, not a ballot.

@@ -132,12 +132,14 @@ test('wrangler.toml: pinned config, SQLite Durable Object, no secrets', () => {
   const t = read('worker/wrangler.toml');
   assert.match(t, /^name = "wiki-submit"$/m);
   assert.match(t, /compatibility_flags = \["nodejs_compat"\]/);
-  assert.match(t, /\[\[durable_objects\.bindings\]\]\nname = "LIMITER"\nclass_name = "Limiter"/);
-  assert.match(t, /\[\[migrations\]\]\ntag = "v1"\nnew_sqlite_classes = \["Limiter"\]/);
+  assert.match(t, /\[\[durable_objects\.bindings\]\]\r?\nname = "LIMITER"\r?\nclass_name = "Limiter"/);
+  assert.match(t, /\[\[migrations\]\]\r?\ntag = "v1"\r?\nnew_sqlite_classes = \["Limiter"\]/);
+  assert.match(t, /\[\[durable_objects\.bindings\]\]\r?\nname = "VOTES"\r?\nclass_name = "Votes"/);
+  assert.match(t, /\[\[migrations\]\]\r?\ntag = "v2"\r?\nnew_sqlite_classes = \["Votes"\]/);
   assert.match(t, /^GITHUB_REPO = "Drcir02\/risova-game-dev-wikina"$/m);
   assert.match(t, /^ALLOWED_ORIGIN = "https:\/\/drcir02\.github\.io"$/m);
   const vars = t.split('[vars]')[1].split('\n').filter((l) => /^[A-Z_]+ =/.test(l)).map((l) => l.split(' =')[0]);
-  assert.deepEqual(vars, ['GITHUB_REPO', 'ALLOWED_ORIGIN', 'GITHUB_APP_ID', 'GITHUB_INSTALLATION_ID', 'PAUSED']);
+  assert.deepEqual(vars, ['GITHUB_REPO', 'ALLOWED_ORIGIN', 'GITHUB_APP_ID', 'GITHUB_INSTALLATION_ID', 'PAUSED', 'SITE_URL']);
   assert.ok(!vars.includes('GITHUB_APP_KEY') && !vars.includes('TURNSTILE_SECRET'));
   const pkg = json('worker/package.json');
   assert.equal(pkg.devDependencies.wrangler, '3.114.17', 'wrangler is pinned exactly');
