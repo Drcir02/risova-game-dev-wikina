@@ -56,29 +56,26 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .card .card-title { width: calc(100% - 56px); }
   .card .avatar { top: auto !important; bottom: -24px; } /* design: avatars overhang the card bottom by 24px */
 
-  /* panels replace the wiki content instead of floating over it */
-  .has-panel > *:not(.article) { display: none !important; }
-  .has-panel > .article[hidden] { display: none !important; }
-  .page.has-panel { padding: 0; }
-  .article {
-    position: relative !important; left: auto !important; top: auto !important;
-    flex: 0 0 100%; width: 100% !important; min-height: 100vh !important;
-    display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 12px 16px;
-    padding-bottom: 32px;
+  /* article panel: a full-screen overlay with its own scroll (the page behind keeps its scroll position) */
+  .page > .article {
+    position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important;
   }
+  .a-sheet { width: 100%; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 12px 16px; padding-bottom: 32px; }
   .article .cover { position: static; width: 100%; height: auto; aspect-ratio: 1751 / 411; flex: 0 0 100%; }
 
-  .close-btn { position: absolute !important; left: 0; top: 0; width: auto !important; height: 56px !important; padding: 0 20px; gap: 10px; }
+  .close-btn { height: 56px !important; width: auto !important; padding: 0 20px; gap: 10px; }
   .close-btn .x { width: 22px; height: auto; }
   .close-label { font-size: 24px; line-height: 1.35; }
 
-  .article .a-author, .article #a-author { position: static; margin-left: var(--pad); }
   .article .avatar { position: static !important; }
-  .label-author, .label-contributors { position: static; }
-  .label-contributors { margin-left: var(--pad); }
-  #a-contributors { display: flex; gap: 8px; }
+  .a-author { display: block; margin-left: var(--pad); }
+  .label-author, .label-contributors { position: static; margin-top: 0; }
+  .a-contributors { position: static; margin-left: var(--pad); align-items: center; }
+  .a-votes { position: static; flex: 0 0 100%; padding: 0 var(--pad); flex-wrap: wrap; }
+  .article .avatar[data-name]:hover::after, .article .avatar[data-name]:focus-visible::after { position: absolute; }
 
-  .a-title { position: static; flex: 0 0 100%; width: auto; margin: 0; min-height: 0; padding: 0 var(--pad); font-size: clamp(32px, 9vw, 96px); line-height: 1.5; overflow-wrap: anywhere; }
+  .a-body { display: contents; }
+  .a-title { flex: 0 0 100%; width: auto; margin: 0; min-height: 0; padding: 0 var(--pad); font-size: clamp(32px, 9vw, 96px); line-height: 1.5; overflow-wrap: anywhere; }
 
   .a-block .t-h2 { white-space: normal; }
   .a-main { flex: 0 0 100%; width: 100%; max-width: 900px; margin: 0; padding: 0 var(--pad); }
@@ -86,12 +83,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .a-content.is-placeholder { height: clamp(180px, 45vw, 528px); }
   .a-content.is-placeholder .placeholder-label { top: 50%; transform: translateY(-50%); }
 
-  .sidebar { position: static !important; flex: 0 0 100%; width: 100%; padding: 32px var(--pad); display: flex; flex-direction: column; gap: 16px; }
-  .sidebar > * { position: static !important; }
-  .sb-list, .sb-files-list, .sb-apps-list { min-height: 0; width: 100%; }
-  .sb-toc { margin-left: 0; }
-  .sb-toc li + li { margin-top: 16px; }
-  .sb-scroll { display: none; }
+  .a-side { flex: 0 0 100%; width: 100%; }
+  .sidebar { position: static; height: auto; overflow: visible; width: 100%; padding: 32px var(--pad); gap: 24px; }
+  .sb-list, .sb-toc { width: 100%; }
+  .sb-toc li { margin-top: 16px; }
 }
 
 /* Wider single column: two cards per row from 600px, three from 1000px */

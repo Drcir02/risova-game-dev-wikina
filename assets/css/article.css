@@ -1,31 +1,84 @@
-/* ---------- Article panel ---------- */
+/* ---------- Article panel ----------
+   A viewport-fixed overlay with the Figma geometry (design px, scaled with the stage) and its own scroll, so
+   opening an article never moves the page behind it. assets/js/article.js sets --top and --ph (design px).
+   No transitions or animations anywhere. */
 .article {
-  position: absolute; left: 85px; top: 147px; width: 1751px; min-height: 1524px;
-  background: var(--panel); color: var(--black);
+  position: fixed; left: 85px; top: var(--top, 147px); width: 1751px; height: var(--ph, 1524px); z-index: 10;
+  overflow: hidden; background: var(--panel); color: var(--black);
 }
 .article[hidden] { display: none; }
-.article .cover { position: absolute; left: 0; top: 0; width: 1751px; height: 411px; }
+
+.a-scroll {
+  width: 100%; height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: none; outline: none;
+}
+.a-scroll::-webkit-scrollbar { display: none; }
+
+/* Two columns (content 1341 | sidebar 410); row 1 is the 411px cover banner. */
+.a-sheet {
+  position: relative; width: 1751px;
+  display: grid; grid-template-columns: 1341px 410px; grid-template-rows: 411px auto;
+}
+.article .cover {
+  grid-column: 1 / -1; grid-row: 1; display: block; width: 1751px; height: 411px;
+  object-fit: cover; object-position: center; background: var(--media);
+}
 
 .close-btn {
-  position: absolute; left: 0; top: 0; width: 243px; height: 84px;
+  position: absolute; left: 0; top: 0; z-index: 2; width: 243px; height: 84px;
   display: flex; align-items: center; gap: 16px; padding-left: 48px;
   background: var(--black); border: 4px solid var(--button-border); color: #fff;
 }
 .close-btn .x { flex: none; }
 .close-label { font: 300 36px/48.6px "General Sans", "Poppins", sans-serif; letter-spacing: -0.36px; }
 
-.article .a-author { left: 67px; top: 378px; width: 64px; height: 64px; background-image: url("../img/avatar-64.webp"); }
+/* Author / contributors (positions are the design's, in sheet coordinates) */
+.a-author { display: contents; }
 .label-author { position: absolute; left: 139px; top: 416px; }
-.label-contributors { position: absolute; left: 393px; top: 416px; }
+.a-contributors {
+  position: absolute; left: 283px; top: 395px; display: flex; align-items: flex-start; gap: 8px;
+}
+.a-contributors[hidden] { display: none; }
+.a-contributors .avatar { position: relative; flex: none; }
+.a-contributors .label-contributors { margin-top: 21px; }
+
+/* Avatar tooltip (data-name, set by avatar() in app.js): appears on hover and keyboard focus, no animation. */
+.avatar[data-name]:hover, .avatar[data-name]:focus-visible { z-index: 30; }
+.avatar[data-name]:focus-visible { outline: 2px solid var(--button-border); outline-offset: 2px; }
+.avatar[data-name]:hover::after, .avatar[data-name]:focus-visible::after {
+  content: attr(data-name);
+  position: absolute; left: 0; bottom: calc(100% + 8px); max-width: 320px; width: max-content; padding: 6px 12px;
+  background: var(--black); color: #fff; border: 2px solid var(--button-border);
+  font: 400 16px/20.6765px "Poppins", sans-serif; letter-spacing: 0.16px; text-transform: none; white-space: normal;
+  overflow-wrap: anywhere; pointer-events: none;
+}
+
+/* Votes: sit in the band beside author/contributors, right-aligned to the content column */
+.a-votes {
+  position: absolute; right: 477px; top: 387px; z-index: 1; display: flex; align-items: center; gap: 16px;
+}
+.vote {
+  display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 20px;
+  background: var(--black); border: 4px solid var(--button-border); color: #fff;
+  font: 600 18px/27px "Poppins", sans-serif; letter-spacing: -0.18px;
+}
+.vote[aria-pressed="true"] { background: var(--button-border); }
+.vote:disabled { cursor: default; opacity: 0.5; }
+.vote:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
+.vote-arrow { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; }
+.vote-up .vote-arrow { border-bottom: 12px solid #fff; }
+.vote-down .vote-arrow { border-top: 12px solid #fff; }
+.vote-note { color: var(--black); }
+.vote-note:empty { display: none; }
 
 /* Title and main column are in the flow so a long title pushes the content down; min-height keeps the
    design's two-line spacing (title at 442, intro at 752) for short titles. */
+.a-body { grid-column: 1; grid-row: 2; min-height: var(--ph, 1113px); }
 .a-title {
-  margin: 442px 0 0 68px; width: 1207px; min-height: 288px; overflow-wrap: anywhere;
+  margin: 31px 0 0 68px; width: 1207px; min-height: 288px; overflow-wrap: anywhere;
   font: 600 96px/144px "Poppins", sans-serif; letter-spacing: -0.96px; color: var(--black);
 }
 
-/* Main column flows (so long submissions grow the panel); margins reproduce the design's spacing. */
 .a-main { margin: 22px 0 0 67px; width: 1189px; padding-bottom: 50px; }
 .a-block .t-h2 { white-space: nowrap; }
 .a-block .a-text { margin-top: 8.15px; white-space: pre-wrap; }
@@ -47,16 +100,33 @@
 .a-caption { margin-top: 8px; }
 .a-result { margin-top: 47px; }
 
-.sidebar { position: absolute; left: 1341px; top: 411px; bottom: 0; width: 410px; padding: 66px 0 40px 55px; background: var(--black); color: #fff; }
-/* Flow layout inside the sidebar; the min-heights reproduce the design's fixed offsets (headings at 66 / 272, contents at 501). */
-.sidebar .t-h2 { position: static; }
-.sb-list { list-style: none; width: 270px; }
-.sb-files-list { min-height: 180.15px; }
-.sb-apps-list { min-height: 203.15px; }
+/* Sidebar: the black column stretches the full height of the content; the sidebar inside it stays put
+   (sticky) while the content scrolls, and gets its own thin white scrollbar only if its blocks are too tall. */
+.a-side { grid-column: 2; grid-row: 2; background: var(--black); }
+.sidebar {
+  position: sticky; top: 0; height: var(--ph, 1113px); padding: 66px 0 40px 55px; color: #fff;
+  display: flex; flex-direction: column; gap: 40px; overflow-y: auto; overscroll-behavior: contain;
+}
+.sb-block { flex: none; }
+.sb-block[hidden] { display: none; }
+.sb-block .t-h2 { position: static; }
+.sb-list, .sb-toc { list-style: none; width: 270px; }
 .sb-list li { margin-top: 8px; font: 400 16px/20.6765px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.16px; overflow-wrap: anywhere; }
 .sb-list a { font: inherit; letter-spacing: inherit; }
-.sb-toc { margin-left: 75px; list-style: none; }
-.sb-toc li { font: 600 20px/25.8456px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase; overflow-wrap: anywhere; }
-.sb-toc li + li { margin-top: 33.1544px; }
-.sb-scroll { position: absolute; left: 355px; top: 490px; width: 5px; height: 313px; background: #fff; }
-.sb-scroll[hidden] { display: none; }
+.sb-toc li { margin-top: 24px; }
+.sb-toc li:first-child { margin-top: 20px; }
+.sb-toc-link {
+  display: block; color: #aaa;
+  font: 600 20px/25.8456px "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase; overflow-wrap: anywhere;
+}
+.sb-toc-link:hover, .sb-toc-link.is-active { color: #fff; }
+.sb-toc-link.is-active { text-decoration: underline; text-underline-offset: 4px; }
+.sb-toc-link:focus-visible, .sb-list a:focus-visible { outline: 2px solid var(--button-border); outline-offset: 2px; }
+
+/* the Figma's thin white vertical bar = the sidebar's scrollbar, only present when it overflows */
+.sidebar::-webkit-scrollbar { width: 5px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: #fff; }
+@supports not selector(::-webkit-scrollbar) {
+  .sidebar { scrollbar-width: thin; scrollbar-color: #fff transparent; }
+}
