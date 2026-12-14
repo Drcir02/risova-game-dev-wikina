@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--
+    Content-Security-Policy (meta). No inline script, style or handler anywhere on this page.
+    - connect-src: Cloudflare Workers wildcard (tighten to the real Worker origin after deploy;
+      'self' is kept so a same-origin endpoint works too).
+    - img-src blob: = the contributor's own processed pictures (thumbnails and preview).
+    - Turnstile is OFF (WIKI_CONFIG.turnstileSiteKey is empty). To switch it on, add
+      https://challenges.cloudflare.com to script-src AND connect-src, and frame-src https://challenges.cloudflare.com.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Write a wiki article – Risova game dev wikina</title>
+  <meta name="description" content="Write an article for the wiki. Nothing is published until the owner approves it.">
+  <link rel="preload" href="assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/wiki.css">
+  <link rel="stylesheet" href="assets/css/contribute.css">
+</head>
+<body class="c-page">
+  <a class="skip-link t-ui" href="#main">Skip to the article editor</a>
+
+  <div class="c-shell">
+    <header class="c-top">
+      <a class="nav-btn c-back" href="index.html#/wiki">
+        <img class="arrow" src="assets/img/arrow-left.png" alt="" width="22.75" height="14.75">
+        <span class="t-ui">Back to the wiki</span>
+      </a>
+    </header>
+
+    <main id="main" class="c-main-wrap">
+
+      <!-- ====== Intro banner: says clearly that this is a writing page and nothing is public yet ====== -->
+      <section class="c-intro" id="intro-banner" aria-labelledby="page-title">
+        <p class="t-eyebrow c-eyebrow">Contribute</p>
+        <h1 class="c-h1" id="page-title" tabindex="-1">Write a wiki article</h1>
+        <p class="c-lead">You are writing a new article. <strong>Nothing is public until the owner approves it.</strong> No account is needed. Fill in what you know, add pictures, check the preview, then press <strong>Send for review</strong>.</p>
+        <ol class="c-steps">
+          <li><span class="c-step-n" aria-hidden="true">1</span><span><strong>Write</strong> text and drop in pictures</span></li>
+          <li><span class="c-step-n" aria-hidden="true">2</span><span><strong>Preview</strong> exactly how it will look</span></li>
+          <li><span class="c-step-n" aria-hidden="true">3</span><span><strong>Send</strong> it. The owner reads it first</span></li>
+        </ol>
+      </section>
+
+      <!-- ====== Saved draft prompt ====== -->
+      <div class="c-restore" id="restore-bar" role="region" aria-label="Saved draft" hidden>
+        <p class="c-restore-text" id="restore-text"></p>
+        <div class="c-restore-actions">
+          <button type="button" class="btn btn-primary" id="restore-yes">Continue draft</button>
+          <button type="button" class="btn" id="restore-no">Start over</button>
+        </div>
+      </div>
+
+      <!-- ====== Write | Preview toggle (sticky) ====== -->
+      <div class="c-modebar" id="modebar">
+        <div class="c-modes" role="group" aria-label="Show">
+          <button type="button" class="seg is-on" id="mode-write" aria-pressed="true">Write</button>
+          <button type="button" class="seg" id="mode-preview" aria-pressed="false">Preview</button>
+        </div>
+        <p class="c-chip"><span class="c-chip-dot" aria-hidden="true"></span>Draft – not published</p>
+        <p class="c-save" id="save-status">Nothing saved yet.</p>
+      </div>
+
+      <div class="c-errors" id="error-summary" role="alert" tabindex="-1" hidden>
+        <h2 class="t-h2" id="error-title"></h2>
+        <ul id="error-list"></ul>
+      </div>
+
+      <form id="editor-form" class="c-form" novalidate autocomplete="off">
+
+        <!-- ================= WRITE VIEW: an editable version of the article panel ================= -->
+        <div id="write-view">
+          <article class="c-article" aria-label="Article editor">
+
+            <div class="c-cover">
+              <div id="cover-host"></div>
+              <div class="c-cover-alt field">
+                <label class="t-label" for="f-cover-alt">Cover picture description <span class="opt">(alt text, optional)</span></label>
+                <input type="text" id="f-cover-alt" class="in" maxlength="150" placeholder="e.g. A fern leaf lit from behind">
+                <p class="hint" id="f-cover-alt-hint">Describe the picture for people who can't see it. The cover is shown as a wide banner, so keep the important part in the middle.</p>
+              </div>
+            </div>
+
+            <div class="c-main">
+              <div class="c-byline field">
+                <span class="avatar lg c-avatar" id="w-avatar" aria-hidden="true">A</span>
+                <div class="c-byline-in">
+                  <label class="t-label" for="f-author">Author <span class="opt">(optional)</span></label>
+                  <input type="text" id="f-author" class="in" maxlength="40" autocomplete="nickname" placeholder="Your display name. Leave empty to appear as Anonymous">
+                </div>
+              </div>
+
+              <div class="c-title field">
+                <label class="t-label" for="f-title">Title <span class="req">(required)</span></label>
+                <div class="grow" id="w-title-grow"><textarea id="f-title" class="in in-title" rows="1" maxlength="100" placeholder="Article title"></textarea></div>
+              </div>
+
+              <section class="c-sec field" aria-label="Introduction">
+                <label class="t-h2" for="f-intro">Introduction <span class="sub">(what this solves / teaches)</span></label>
+                <div class="grow" id="w-intro-grow"><textarea id="f-intro" class="in" rows="3" maxlength="1500" placeholder="In a few sentences: what will a reader learn or get from this article?"></textarea></div>
+              </section>
+
+              <section class="c-sec" aria-labelledby="content-h">
+                <h2 class="t-h2" id="content-h">Content</h2>
+                <p class="hint" id="content-hint">Build the article from headings, text, lists and pictures. Headings become the table of contents. You can also drag pictures anywhere onto this page to add them.</p>
+                <ol class="blocks" id="blocks" aria-label="Article content blocks"></ol>
+                <div class="addrow" id="addrow" role="group" aria-label="Add a block">
+                  <span class="t-label addrow-label">Add</span>
+                  <button type="button" class="btn" data-add="heading">+ Heading</button>
+                  <button type="button" class="btn" data-add="text">+ Text</button>
+                  <button type="button" class="btn" data-add="list">+ List</button>
+                  <button type="button" class="btn" data-add="image">+ Image</button>
+                </div>
+                <p class="limits" id="limits-status" tabindex="-1"></p>
+                <div class="notices" id="notices" role="status" hidden></div>
+              </section>
+
+              <section class="c-sec field" aria-label="Result">
+                <label class="t-h2" for="f-result">Result <span class="sub">(output of this, a presentable before / after if possible)</span></label>
+                <div class="grow" id="w-result-grow"><textarea id="f-result" class="in" rows="3" maxlength="1500" placeholder="What does the finished result look like or do?"></textarea></div>
+              </section>
+            </div>
+
+            <aside class="c-sidebar" aria-label="Files, apps and contents">
+              <section class="sb-sec" aria-labelledby="files-h">
+                <h2 class="t-h2" id="files-h">Files &amp; References</h2>
+                <p class="sb-hint">Links to downloads, sources or related pages. Links must start with https://. Up to 8.</p>
+                <ul class="rows" id="files-list"></ul>
+                <button type="button" class="btn" id="add-file">+ Add a link</button>
+              </section>
+              <section class="sb-sec" aria-labelledby="apps-h">
+                <h2 class="t-h2" id="apps-h">Apps used</h2>
+                <p class="sb-hint">Tools used for this, for example Unity or Blender. Up to 8.</p>
+                <ul class="rows" id="apps-list"></ul>
+                <button type="button" class="btn" id="add-app">+ Add an app</button>
+              </section>
+              <section class="sb-sec" aria-labelledby="toc-h">
+                <h2 class="t-h2" id="toc-h">Contents</h2>
+                <p class="sb-hint" id="toc-hint">Built automatically from your headings.</p>
+                <ol class="sb-toc" id="w-toc"></ol>
+              </section>
+            </aside>
+          </article>
+        </div>
+
+        <!-- ================= PREVIEW VIEW: same panel, read only, rendered by Wiki.blocks.render ================= -->
+        <div id="preview-view" hidden>
+          <p class="c-ribbon" id="preview-ribbon" tabindex="-1"><strong>Preview.</strong> This is how your article will look if the owner approves it. Nothing is public yet.</p>
+          <article class="c-article is-preview" aria-label="Article preview">
+            <div class="c-cover">
+              <img class="pv-cover" id="pv-cover" alt="" hidden>
+              <div class="pv-cover-empty" id="pv-cover-empty">No cover image yet</div>
+            </div>
+            <div class="c-main">
+              <div class="c-byline">
+                <span class="avatar lg c-avatar" id="pv-avatar" aria-hidden="true">A</span>
+                <span class="t-label">Author</span>
+                <span class="pv-author" id="pv-author"></span>
+              </div>
+              <h2 class="a-title" id="pv-title"></h2>
+              <section class="a-block">
+                <h3 class="t-h2">Introduction (What this solves/Teaches)</h3>
+                <div class="t-p a-text" id="pv-intro"></div>
+              </section>
+              <div class="a-content" id="pv-content"></div>
+              <section class="a-block a-result">
+                <h3 class="t-h2">Result (Output of this, presentable screen of before after if possible)</h3>
+                <div class="t-p a-text" id="pv-result"></div>
+              </section>
+            </div>
+            <aside class="c-sidebar" aria-label="Files, apps and contents">
+              <section class="sb-sec">
+                <h3 class="t-h2">Files &amp; References</h3>
+                <ul class="sb-links" id="pv-files"></ul>
+              </section>
+              <section class="sb-sec">
+                <h3 class="t-h2">Apps used</h3>
+                <ul class="sb-links" id="pv-apps"></ul>
+              </section>
+              <section class="sb-sec">
+                <ol class="sb-toc" id="pv-toc"></ol>
+              </section>
+            </aside>
+          </article>
+        </div>
+
+        <!-- ================= SEND ================= -->
+        <section class="c-send" id="send-section" aria-labelledby="send-h">
+          <h2 class="t-h2" id="send-h">Send for review</h2>
+
+          <div class="c-notice" id="notice">
+            <p><strong>Public by design.</strong> When you press Send, your article is opened as a public pull request on GitHub so the owner can review it. It is <strong>not on the wiki</strong> until it is approved, but the title, text, pictures and your optional display name are visible to everyone there, can be indexed or archived, and cannot be fully erased, even if the article is rejected.</p>
+            <p>Please do not include personal data, and check pictures for anything private. Pictures are re-encoded in your browser, which removes location data (EXIF). We do not ask for your email address or collect your IP address; Cloudflare processes your IP address for spam protection. Submit only work you made or are allowed to share. To have something removed, write to <a id="contact-link" href="mailto:">the site owner</a>.</p>
+          </div>
+
+          <div class="c-consent field">
+            <input type="checkbox" id="f-consent" class="chk">
+            <label for="f-consent" id="consent-label">I wrote this, or I may share it. I understand it becomes a public submission on GitHub, and I license it under <span id="license-label">CC BY-SA 4.0</span> so it can be published on this wiki and credited to the display name I gave.</label>
+          </div>
+          <p class="c-license">Licence: <a id="license-link" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Others may share and adapt your article if they credit you and use the same licence.</p>
+
+          <!-- Honeypot: invisible to people. Bots fill it, the server drops the submission. -->
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">Website</label>
+            <input type="text" id="f-website" name="website" value="" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="c-turnstile" id="turnstile-box" hidden></div>
+
+          <div class="c-actions">
+            <button type="submit" class="btn btn-primary btn-big" id="submit-btn">Send for review</button>
+            <p class="hint" id="submit-hint">You can check the preview first. Nothing is published yet.</p>
+          </div>
+
+          <div class="c-progress" id="send-progress" hidden>
+            <label class="t-label" for="send-bar" id="send-label">Sending your article</label>
+            <progress id="send-bar" max="100" value="0"></progress>
+            <button type="button" class="btn" id="send-cancel">Cancel</button>
+          </div>
+
+          <div class="c-senderror" id="send-error" role="alert" tabindex="-1" hidden>
+            <h3 class="t-h2">We couldn't send your article</h3>
+            <p id="send-error-text"></p>
+            <p>Your article is still here and saved on this device. Nothing was lost.</p>
+            <button type="button" class="btn btn-primary" id="send-retry">Try again</button>
+          </div>
+        </section>
+      </form>
+
+      <!-- ====== Sent screen ====== -->
+      <section class="c-done" id="done-view" aria-labelledby="done-h" hidden>
+        <h1 class="c-h1" id="done-h" tabindex="-1">Thanks – your article was sent for review</h1>
+        <p class="c-lead"><strong id="done-title"></strong> is in the review queue. <strong>It is not public yet.</strong> The owner reads every submission. If it is approved, it appears on the wiki.</p>
+        <ol class="c-steps c-steps-done">
+          <li><span class="c-step-n is-done" aria-hidden="true">1</span><span><strong>Received</strong> (done)</span></li>
+          <li><span class="c-step-n" aria-hidden="true">2</span><span><strong>The owner reviews it</strong></span></li>
+          <li><span class="c-step-n" aria-hidden="true">3</span><span><strong>Published</strong>, or rejected</span></li>
+        </ol>
+        <p class="c-ref">Reference code <code id="done-ref"></code> <span id="done-pr-wrap" hidden>· <a id="done-pr" href="#" target="_blank" rel="noopener noreferrer">View the public submission on GitHub</a></span></p>
+        <div class="c-done-actions">
+          <a class="btn btn-primary" href="index.html#/wiki">Back to the wiki</a>
+          <button type="button" class="btn" id="again">Write another article</button>
+          <button type="button" class="btn" id="download-copy">Download a copy of what I sent</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="c-undo" id="undo-bar" role="status" hidden>
+    <span id="undo-text"></span>
+    <button type="button" class="btn" id="undo-btn">Undo</button>
+  </div>
+
+  <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true">
+    <div class="drop-overlay-box">Drop images to add them</div>
+  </div>
+
+  <div class="vh" id="live" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/blocks.js"></script>
+  <script src="assets/js/contribute/images.js"></script>
+  <script src="assets/js/contribute/draft.js"></script>
+  <script src="assets/js/contribute/submit.js"></script>
+  <script src="assets/js/contribute/editor.js"></script>
+</body>
+</html>

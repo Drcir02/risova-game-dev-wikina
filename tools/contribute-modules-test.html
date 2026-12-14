@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<!--
+  Browser test page for assets/js/contribute/{images,draft,submit}.js
+  Serve the project root and open it:   python -m http.server 8125     ->   http://localhost:8125/tools/contribute-modules-test.html
+  Developer tool only (not part of the site, not linked anywhere), so it keeps its own small inline style and script.
+  The three modules under test have no inline code at all.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Contribute modules: browser tests</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; color: #111; background: #fff; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    #summary { font-weight: 700; margin: 8px 0 12px; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-align: top; }
+    td.s { width: 56px; font-weight: 700; }
+    tr.pass td.s { color: #0a7a2f; }
+    tr.fail td.s { color: #b00020; }
+    tr.fail { background: #fdecef; }
+    td.ms { width: 80px; text-align: right; white-space: nowrap; }
+    pre { background: #f4f4f4; padding: 8px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Contribute modules: browser tests</h1>
+  <div id="env"></div>
+  <div id="summary">running...</div>
+  <table>
+    <thead><tr><th>Result</th><th>Case</th><th>Detail</th><th>Time</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p>Add <code>?net=1</code> to the URL to also run two real-network submit cases (they make the browser log a 501 and a blocked-port error to the console on purpose).</p>
+  <h2>12 megapixel timing</h2>
+  <pre id="timing">...</pre>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/contribute/images.js"></script>
+  <script src="../assets/js/contribute/draft.js"></script>
+  <script src="../assets/js/contribute/submit.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var rowsEl = document.getElementById('rows');
+    var results = [];
+    window.__results = results;
+
+    function record(name, ok, detail, ms) {
+      results.push({ name: name, ok: ok, detail: detail, ms: ms });
+      var tr = document.createElement('tr');
+      tr.className = ok ? 'pass' : 'fail';
+      [[ok ? 'PASS' : 'FAIL', 's'], [name, ''], [detail || '', ''], [ms === undefined ? '' : Math.round(ms) + ' ms', 'ms']].forEach(function (c) {
+        var td = document.createElement('td');
+        td.className = c[1];
+        td.textContent = c[0];
+        tr.appendChild(td);
+      });
+      rowsEl.appendChild(tr);
+    }
+
+    async function run(name, fn) {
+      var t0 = performance.now();
+      try {
+        var detail = await fn();
+        record(name, true, detail, performance.now() - t0);
+      } catch (e) {
+        record(name, false, (e && e.message) ? e.message : JSON.stringify(e), performance.now() - t0);
+      }
+    }
+
+    function assert(cond, msg) { if (!cond) throw new Error(msg); }
+
+    /* ---------- generators ---------- */
+    function canvasOf(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+    function toBlob(canvas, type, q) {
+      return new Promise(function (res, rej) { canvas.toBlob(function (b) { b ? res(b) : rej(new Error('toBlob gave null')); }, type, q); });
+    }
+    function rnd(n) { return Math.floor(Math.random() * n); }
+
+    // Photo-like picture: gradient + soft blobs + per-pixel noise (noise = detail the encoder has to pay for).
+    function photoCanvas(w, h, noise) {
+      var c = canvasOf(w, h), ctx = c.getContext('2d', { willReadFrequently: !!noise });
+      var g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#2b6cb0'); g.addColorStop(0.5, '#d69e2e'); g.addColorStop(1, '#2f855a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      for (var i = 0; i < 300; i++) {
+        ctx.fillStyle = 'rgba(' + rnd(256) + ',' + rnd(256) + ',' + rnd(256) + ',0.35)';
+        ctx.beginPath();
+        ctx.ellipse(rnd(w), rnd(h), 20 + rnd(w / 8), 20 + rnd(h / 8), Math.random() * 3, 0, 6.283);
+        ctx.fill();
+      }
+      if (noise) {
+        var d = ctx.getImageData(0, 0, w, h), px = d.data;
+        for (var p = 0; p < px.length; p += 4) {
+          var n = (Math.random() - 0.5) * noise;
+          px[p] += n; px[p + 1] += n; px[p + 2] += n;
+        }
+        ctx.putImageData(d, 0, 0);
+      }
+      return c;
+    }
+
+    async function bytesOf(blob) { return new Uint8Array(await blob.arrayBuffer()); }
+    function ascii(b, from, to) { var s = ''; for (var i = from; i < Math.min(to, b.length); i++) s += String.fromCharCode(b[i]); return s; }
+    function indexOfStr(b, needle) {
+      var n = needle.length;
+      outer: for (var i = 0; i + n <= b.length; i++) {
+        for (var j = 0; j < n; j++) if (b[i + j] !== needle.charCodeAt(j)) continue outer;
+        return i;
+      }
+      return -1;
+    }
+    function str(s) { return Array.prototype.map.call(s, function (ch) { return ch.charCodeAt(0); }); }
+
+    function injectApp1(jpeg, payload) {      // puts an APP1 segment right after SOI
+      var len = payload.length + 2;
+      var seg = [0xFF, 0xE1, len >> 8, len & 255].concat(payload);
+      var out = new Uint8Array(jpeg.length + seg.length);
+      out.set(jpeg.subarray(0, 2), 0); out.set(seg, 2); out.set(jpeg.subarray(2), 2 + seg.length);
+      return out;
+    }
+
+    // Independent checks on a result (does not reuse the module's own verifier)
+    async function checkResult(res, role, label) {
+      var L = window.WIKI_CONFIG.limits;
+      var maxSide = role === 'cover' ? L.coverMaxSide : L.bodyMaxSide;
+      assert(res && res.blob instanceof Blob, label + ': no blob');
+      assert(res.type === 'image/webp' || res.type === 'image/jpeg', label + ': type ' + res.type);
+      assert(res.blob.type === res.type, label + ': blob.type ' + res.blob.type + ' != ' + res.type);
+      assert(res.bytes === res.blob.size && res.bytes > 0, label + ': bytes mismatch');
+      assert(res.bytes <= L.imageBytesMax, label + ': ' + res.bytes + ' bytes is over the cap');
+      assert(Math.max(res.width, res.height) <= maxSide, label + ': ' + res.width + 'x' + res.height + ' is over ' + maxSide);
+      var b = await bytesOf(res.blob);
+      if (res.type === 'image/webp') assert(ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WEBP', label + ': not RIFF/WEBP');
+      else assert(b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF, label + ': not FF D8 FF');
+      ['Exif', 'EXIF', 'XMP ', 'http://ns.adobe.com', 'GPS-SECRET', 'XMP-SECRET', 'Photoshop 3.0'].forEach(function (needle) {
+        assert(indexOfStr(b, needle) < 0, label + ': output still contains "' + needle + '"');
+      });
+      var bmp = await createImageBitmap(res.blob);
+      var ok = bmp.width === res.width && bmp.height === res.height;
+      var got = bmp.width + 'x' + bmp.height;
+      bmp.close();
+      assert(ok, label + ': decoded size ' + got + ' != reported ' + res.width + 'x' + res.height);
+      return res.type.replace('image/', '') + ' ' + res.width + 'x' + res.height + ', ' + Math.round(res.bytes / 1024) + ' KB';
+    }
+
+    async function rejection(promise) {
+      try { await promise; } catch (e) { return e; }
+      throw new Error('expected a rejection but it resolved');
+    }
+
+    /* ---------- cases ---------- */
+    async function main() {
+      var env = document.getElementById('env');
+      env.textContent = navigator.userAgent;
+      var webpEncodes = canvasOf(2, 2).toDataURL('image/webp').indexOf('data:image/webp') === 0;
+      env.textContent += '  |  canvas WebP encoding: ' + (webpEncodes ? 'yes' : 'NO (JPEG fallback expected)');
+
+      assert(window.Wiki && Wiki.images && Wiki.draft && Wiki.submit, 'modules did not load');
+
+      var big, bigBlob;
+      await run('generate 4000x3000 (12 MP) photo-like JPEG', async function () {
+        big = photoCanvas(4000, 3000, 40);
+        bigBlob = await toBlob(big, 'image/jpeg', 0.92);
+        big.width = 0;
+        return Math.round(bigBlob.size / 1024) + ' KB source, 12 MP';
+      });
+
+      await run('large JPEG -> cover (<= 1600 px, <= 300 KB, clean WebP/JPEG)', async function () {
+        var res = await Wiki.images.process(new File([bigBlob], 'IMG_0001.JPG', { type: 'image/jpeg' }), 'cover');
+        assert(Math.max(res.width, res.height) >= 600, 'result too small');
+        return await checkResult(res, 'cover', 'cover') + ', attempts ' + Wiki.images._last.attempts + ', q ' + Wiki.images._last.quality;
+      });
+
+      await run('same JPEG as body image -> <= 1400 px', async function () {
+        var res = await Wiki.images.process(bigBlob, 'body');
+        assert(Math.max(res.width, res.height) <= 1400, 'over 1400');
+        return await checkResult(res, 'body', 'body');
+      });
+
+      await run('JPEG with EXIF + GPS + XMP segments -> metadata gone', async function () {
+        var c = photoCanvas(900, 600, 10);
+        var jpeg = await bytesOf(await toBlob(c, 'image/jpeg', 0.9));
+        var withMeta = injectApp1(jpeg, str('Exif\0\0').concat(str('GPS-SECRET-48.8566N-2.3522E-Camera-Model-X')));
+        withMeta = injectApp1(withMeta, str('http://ns.adobe.com/xap/1.0/\0<x:xmpmeta>XMP-SECRET</x:xmpmeta>'));
+        assert(indexOfStr(withMeta, 'GPS-SECRET') > 0 && indexOfStr(withMeta, 'XMP-SECRET') > 0, 'test input should carry the metadata');
+        var res = await Wiki.images.process(new Blob([withMeta], { type: 'image/jpeg' }), 'body');
+        return await checkResult(res, 'body', 'meta');
+      });
+
+      await run('EXIF orientation 6 is applied (400x200 -> 200x400)', async function () {
+        var c = photoCanvas(400, 200, 0);
+        var jpeg = await bytesOf(await toBlob(c, 'image/jpeg', 0.9));
+        var tiff = [0x49, 0x49, 0x2A, 0, 8, 0, 0, 0,  1, 0,  0x12, 0x01, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0,  0, 0, 0, 0];
+        var rotated = injectApp1(jpeg, str('Exif\0\0').concat(tiff));
+        var res = await Wiki.images.process(new Blob([rotated], { type: 'image/jpeg' }), 'body');
+        assert(res.width === 200 && res.height === 400, 'got ' + res.width + 'x' + res.height + ' (orientation not applied)');
+        return await checkResult(res, 'body', 'orientation');
+      });
+
+      await run('PNG with alpha -> WebP keeps transparency / JPEG gets a white background', async function () {
+        var c = canvasOf(800, 600), ctx = c.getContext('2d');
+        ctx.fillStyle = 'rgba(220,30,30,1)'; ctx.beginPath(); ctx.arc(400, 300, 200, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(30,30,220,0.5)'; ctx.fillRect(40, 40, 100, 100);
+        var png = await toBlob(c, 'image/png');
+        assert(png.type === 'image/png', 'test PNG not made');
+        var res = await Wiki.images.process(new File([png], 'logo.png', { type: 'image/png' }), 'body');
+        var detail = await checkResult(res, 'body', 'alpha');
+        var bmp = await createImageBitmap(res.blob);
+        var probe = canvasOf(bmp.width, bmp.height), pctx = probe.getContext('2d', { willReadFrequently: true });
+        pctx.drawImage(bmp, 0, 0);
+        var corner = pctx.getImageData(1, bmp.height - 2, 1, 1).data;       // bottom-left: outside the circle and the square
+        var middle = pctx.getImageData(bmp.width >> 1, bmp.height >> 1, 1, 1).data;
+        bmp.close();
+        if (res.type === 'image/webp') {
+          assert(corner[3] < 10, 'WebP corner should stay transparent, alpha=' + corner[3]);
+          assert(middle[3] > 245 && middle[0] > 150, 'circle centre should stay red and opaque: ' + Array.prototype.join.call(middle, ','));
+          return detail + ' (alpha kept)';
+        }
+        assert(corner[3] === 255 && corner[0] > 245 && corner[1] > 245 && corner[2] > 245, 'JPEG background should be white: ' + Array.prototype.join.call(corner, ','));
+        return detail + ' (white background)';
+      });
+
+      await run('tiny 8x8 image is not upscaled', async function () {
+        var c = canvasOf(8, 8); c.getContext('2d').fillStyle = '#0a0'; c.getContext('2d').fillRect(0, 0, 8, 8);
+        var res = await Wiki.images.process(await toBlob(c, 'image/png'), 'cover');
+        assert(res.width === 8 && res.height === 8, 'got ' + res.width + 'x' + res.height);
+        return await checkResult(res, 'cover', 'tiny');
+      });
+
+      await run('1x1 GIF (first frame) is accepted', async function () {
+        var bin = atob('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==');
+        var b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+        var res = await Wiki.images.process(new Blob([b], { type: 'image/gif' }), 'body');
+        assert(res.width === 1 && res.height === 1, 'got ' + res.width + 'x' + res.height);
+        return await checkResult(res, 'body', 'gif');
+      });
+
+      await run('SVG is rejected with code "type" (also when disguised as image/jpeg)', async function () {
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><script>alert(1)<\/script><rect width="100" height="100"/></svg>';
+        var codes = [];
+        var inputs = [
+          new File([svg], 'a.svg', { type: 'image/svg+xml' }),
+          new File([svg], 'a.jpg', { type: 'image/jpeg' }),
+          new File(['<?xml version="1.0"?>' + svg], 'b.png', { type: 'image/png' })
+        ];
+        for (var i = 0; i < inputs.length; i++) {
+          var e = await rejection(Wiki.images.process(inputs[i], 'body'));
+          assert(e.code === 'type', 'code ' + e.code);
+          assert(typeof e.message === 'string' && e.message.length > 10, 'no friendly message');
+          codes.push(e.code);
+        }
+        return 'rejected 3x: ' + codes.join(',');
+      });
+
+      await run('corrupt files: JPEG header + garbage -> "decode"; random bytes / text -> "type"', async function () {
+        var junk = new Uint8Array(4096); for (var i = 0; i < junk.length; i++) junk[i] = rnd(256);
+        junk.set([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10], 0);
+        var e1 = await rejection(Wiki.images.process(new File([junk], 'broken.jpg', { type: 'image/jpeg' }), 'body'));
+        assert(e1.code === 'decode', 'garbage JPEG gave ' + e1.code);
+        var pngHead = new Uint8Array(2048); for (i = 0; i < pngHead.length; i++) pngHead[i] = rnd(256);
+        pngHead.set([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], 0);
+        var e2 = await rejection(Wiki.images.process(new File([pngHead], 'broken.png', { type: 'image/png' }), 'body'));
+        assert(e2.code === 'decode', 'garbage PNG gave ' + e2.code);
+        var noMagic = new Uint8Array(2048); for (i = 0; i < noMagic.length; i++) noMagic[i] = 1 + rnd(120);
+        var e3 = await rejection(Wiki.images.process(new File([noMagic], 'x.jpg', { type: 'image/jpeg' }), 'body'));
+        assert(e3.code === 'type', 'random bytes gave ' + e3.code);
+        var e4 = await rejection(Wiki.images.process(new File(['hello'], 'x.png', { type: 'image/png' }), 'body'));
+        assert(e4.code === 'type', 'text gave ' + e4.code);
+        return [e1, e2, e3, e4].map(function (e) { return e.code; }).join(',');
+      });
+
+      await run('input over inputBytesMax -> "input_too_large"', async function () {
+        var b = new Uint8Array(10485760 + 1); b.set([0xFF, 0xD8, 0xFF, 0xE0]);
+        var e = await rejection(Wiki.images.process(new Blob([b], { type: 'image/jpeg' }), 'body'));
+        assert(e.code === 'input_too_large', 'code ' + e.code);
+        return e.message;
+      });
+
+      await run('still_too_big when the cap is unreachable (limits override)', async function () {
+        var saved = window.WIKI_CONFIG.limits.imageBytesMax;
+        var c = photoCanvas(1200, 900, 120);
+        var blob = await toBlob(c, 'image/jpeg', 0.95);
+        window.WIKI_CONFIG.limits.imageBytesMax = 3000;
+        try {
+          var e = await rejection(Wiki.images.process(blob, 'body'));
+          assert(e.code === 'still_too_big', 'code ' + e.code);
+          return e.code + ': ' + e.message;
+        } finally { window.WIKI_CONFIG.limits.imageBytesMax = saved; }
+      });
+
+      await run('draft: save / load / clear with the real localStorage + IndexedDB', async function () {
+        assert(Wiki.draft.available() === true, 'localStorage not available');
+        assert(Wiki.draft.blobStorageAvailable() === true, 'indexedDB not available');
+        await Wiki.draft.clear();
+        var c1 = new Blob([new Uint8Array(1000).fill(3)], { type: 'image/webp' });
+        var i1 = new Blob([new Uint8Array(500).fill(4)], { type: 'image/jpeg' });
+        var state = { title: 'Draft ✓', cover: { image: 'c1', alt: 'x' }, content: [{ type: 'image', image: 'i1', alt: '', caption: '' }, { type: 'text', text: 'hi' }] };
+        assert(await Wiki.draft.save(state, { c1: c1, i1: i1 }) === true, 'save did not return true');
+        var got = await Wiki.draft.load();
+        assert(got && JSON.stringify(got.state) === JSON.stringify(state), 'state differs');
+        assert(got.blobsById.c1.size === 1000 && got.blobsById.c1.type === 'image/webp', 'c1 blob differs');
+        assert(got.blobsById.i1.size === 500 && got.blobsById.i1.type === 'image/jpeg', 'i1 blob differs');
+        var bytes = await bytesOf(got.blobsById.c1);
+        assert(bytes[0] === 3 && bytes[999] === 3, 'c1 content differs');
+        // drop i1 from the draft: orphan removed, then an old record that still references it loses the reference
+        assert(await Wiki.draft.save({ title: 'two', cover: { image: 'c1' } }, { c1: got.blobsById.c1 }) === true, 'second save');
+        var again = await Wiki.draft.load();
+        assert(again.state.title === 'two' && Object.keys(again.blobsById).join() === 'c1', 'second state');
+        assert(await Wiki.draft.clear() === true, 'clear did not return true');
+        assert(await Wiki.draft.load() === null, 'load after clear should be null');
+        var dbNames = indexedDB.databases ? (await indexedDB.databases()).map(function (d) { return d.name; }) : [];
+        return 'ok; databases: ' + (dbNames.join(',') || 'n/a');
+      });
+
+      await run('draft: load() of garbage in localStorage -> null, never throws', async function () {
+        localStorage.setItem('wiki.draft.v1', '{oops');
+        var a = await Wiki.draft.load();
+        localStorage.setItem('wiki.draft.v1', JSON.stringify({ v: 9, state: {} }));
+        var b = await Wiki.draft.load();
+        await Wiki.draft.clear();
+        assert(a === null && b === null, 'expected null for both');
+        return 'null, null';
+      });
+
+      await run('submit: not_configured when WIKI_CONFIG.endpoint is empty', async function () {
+        var saved = window.WIKI_CONFIG.endpoint;
+        window.WIKI_CONFIG.endpoint = '';
+        try {
+          var e = await rejection(Wiki.submit.send({ meta: { submissionId: 'x' }, images: [] }));
+          assert(e.code === 'not_configured' && e.retryable === false, JSON.stringify(e));
+          return e.message;
+        } finally { window.WIKI_CONFIG.endpoint = saved; }
+      });
+
+      var net = /[?&]net=1/.test(location.search);   // these two make the browser log failed requests (501, blocked port) to the console
+      if (net) await run('submit: real XHR to a server that refuses POST (python http.server answers 501) -> "server"', async function () {
+        var progress = [];
+        var e = await rejection(Wiki.submit.send(
+          { meta: { v: 1, submissionId: 'abc', images: [{ id: 'c1' }] }, images: [{ id: 'c1', blob: new Blob([new Uint8Array(2000)], { type: 'image/webp' }) }], website: '' },
+          { endpoint: location.origin + '/__no_such_worker__', maxRetries: 0, onProgress: function (f) { progress.push(f); } }));
+        assert(e.code === 'server' && e.retryable === true, JSON.stringify(e));
+        assert(progress[0] === 0 && progress.every(function (f) { return f >= 0 && f <= 1; }), 'progress ' + progress.join());
+        return 'code ' + e.code + ', progress ' + progress.map(function (f) { return Math.round(f * 100); }).join('>') + '%';
+      });
+
+      if (net) await run('submit: unreachable host -> "network" (retried 1x), abort -> "aborted"', async function () {
+        var retries = 0;
+        var e = await rejection(Wiki.submit.send({ meta: { submissionId: 'abc' }, images: [] },
+          { endpoint: 'http://127.0.0.1:9/nothing', maxRetries: 1, onRetry: function () { retries++; } }));
+        assert(e.code === 'network' && e.retryable === true, JSON.stringify(e));
+        assert(retries === 1, 'retries ' + retries);
+        var ac = new AbortController();
+        var p = Wiki.submit.send({ meta: { submissionId: 'abc' }, images: [] }, { endpoint: location.origin + '/slow', signal: ac.signal });
+        ac.abort();
+        var e2 = await rejection(p);
+        assert(e2.code === 'aborted' && e2.retryable === false, JSON.stringify(e2));
+        return 'network, aborted';
+      });
+
+      await timing();
+
+      var failed = results.filter(function (r) { return !r.ok; }).length;
+      var summary = document.getElementById('summary');
+      summary.textContent = (failed ? 'FAIL: ' + failed + ' of ' : 'PASS: all ') + results.length + ' cases';
+      document.title = (failed ? 'FAIL ' : 'PASS ') + results.length;
+      window.__done = true;
+    }
+
+    // Time Wiki.images.process on ~12 MP inputs (generation time excluded), 3 runs each.
+    async function timing() {
+      var out = [];
+      var variants = [{ label: 'photo-like 12 MP, mild noise', noise: 30, q: 0.9 }, { label: 'detailed 12 MP, heavy noise', noise: 110, q: 0.6 }];
+      for (var v = 0; v < variants.length; v++) {
+        var c = photoCanvas(4000, 3000, variants[v].noise);
+        var blob = await toBlob(c, 'image/jpeg', variants[v].q);
+        c.width = 0;
+        var line = variants[v].label + ': source ' + (blob.size / 1048576).toFixed(1) + ' MB';
+        out.push(line);
+        if (blob.size > 10485760) { out.push('   skipped (over the 10 MB input limit)'); continue; }
+        var times = [];
+        for (var r = 0; r < 3; r++) {
+          var t0 = performance.now();
+          var res = await Wiki.images.process(blob, 'cover');
+          var ms = performance.now() - t0;
+          times.push(ms);
+          out.push('   run ' + (r + 1) + ': ' + Math.round(ms) + ' ms -> ' + res.type + ' ' + res.width + 'x' + res.height + ', ' + Math.round(res.bytes / 1024) + ' KB, ' + Wiki.images._last.attempts + ' encodes, q ' + Wiki.images._last.quality);
+        }
+        record('timing: ' + variants[v].label, true, times.map(function (t) { return Math.round(t); }).join(' / ') + ' ms (3 runs)', undefined);
+      }
+      document.getElementById('timing').textContent = out.join('\n');
+      window.__timing = out;
+    }
+
+    main().catch(function (e) {
+      record('page crashed', false, e && e.message ? e.message : String(e));
+      document.getElementById('summary').textContent = 'FAIL: page crashed';
+      window.__done = true;
+    });
+  })();
+  </script>
+</body>
+</html>
