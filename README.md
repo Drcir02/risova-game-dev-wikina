@@ -53,6 +53,5 @@ You read it on GitHub; **merging the PR approves it** (a GitHub Action republish
 
 * **Poppins** – SIL Open Font License 1.1 (`assets/fonts/OFL-Poppins.txt`).
 * **General Sans** – Indian Type Foundry, Fontshare Free License.
-* **Passenger Sans** – Indian Type Foundry, commercial licence. The files are intentionally **not** in this
-  public repository until a web-embedding licence is confirmed (see `.gitignore`); until then the site falls
-  back to Poppins for the text set in Passenger Sans.
+* **Passenger Sans** – Indian Type Foundry, commercial licence held by the site owner for web embedding.
+  The files in `assets/fonts/` are covered by that licence and are not under the repository's own licence.
