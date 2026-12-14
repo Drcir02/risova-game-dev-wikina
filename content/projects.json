@@ -1226,6 +1226,827 @@
       "title": "Unannounced project",
       "status": "In development",
       "tagline": "Coming to Steam in 2027."
+    },
+    {
+      "slug": "last-breath-v2a",
+      "title": "Last Breath",
+      "status": "Draft A: visual-led",
+      "tagline": "A souls-like boss fight in a sandstorm desert, made in Unity in four months by two people.",
+      "hero": "content/projects/last-breath/a-boss-charge.webp",
+      "facts": [
+        {
+          "label": "Type",
+          "value": "School project, game"
+        },
+        {
+          "label": "Team",
+          "value": "2 people: me and Kryštof Drahovzal"
+        },
+        {
+          "label": "Duration",
+          "value": "4 months"
+        },
+        {
+          "label": "My role",
+          "value": "Game lead, environment, materials, UI/UX, VFX, player animation, boss AI, Unity implementation"
+        },
+        {
+          "label": "Engine",
+          "value": "Unity"
+        },
+        {
+          "label": "Genre",
+          "value": "Souls-like arena boss fight"
+        },
+        {
+          "label": "Status",
+          "value": "Finished"
+        }
+      ],
+      "tools": [
+        "Unity",
+        "Blender",
+        "Substance 3D Designer",
+        "Shader Graph",
+        "Figma",
+        "Miro",
+        "InTerra"
+      ],
+      "links": [
+        {
+          "label": "Last Breath on itch.io",
+          "url": "https://vedasir.itch.io/lastbreath"
+        },
+        {
+          "label": "ArtStation profile",
+          "url": "https://www.artstation.com/vertirico"
+        },
+        {
+          "label": "Foliage (ArtStation)",
+          "url": "https://www.artstation.com/artwork/8B2JB6"
+        },
+        {
+          "label": "Desert Materials (ArtStation)",
+          "url": "https://www.artstation.com/artwork/x3lkJr"
+        },
+        {
+          "label": "Boss AI research board (Miro)",
+          "url": "https://miro.com/app/board/uXjVG765l3I=/?share_link_id=472398303026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "overview",
+          "title": "Overview",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "A souls-like boss fight in a sandstorm desert, finished in four months by two people in Unity. I was game lead and built everything together in the engine; my own work is the environment, materials, foliage, UI, VFX, player animation and boss behaviour research. Kryštof Drahovzal made the 3D models, the boss animations, the attack design and the narrative; the player rig is third-party."
+            }
+          ]
+        },
+        {
+          "id": "environment",
+          "title": "Rocks that read as layered stone",
+          "tools": [
+            "Blender",
+            "Substance 3D Designer",
+            "Unity",
+            "InTerra",
+            "Figma"
+          ],
+          "blocks": [
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/b-rock-analysis.webp",
+              "alt": "Reference canyon photo with four labelled close-up crops of rock traits",
+              "thumb": "content/projects/last-breath/b-rock-analysis-t.webp"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/b-ingame-rock-terraces.webp",
+                  "alt": "Terraced rock stacks with bone tusks and a plant in the arena",
+                  "thumb": "content/projects/last-breath/b-ingame-rock-terraces-t.webp"
+                },
+                {
+                  "src": "content/projects/last-breath/va-rock-model.webp",
+                  "alt": "Modelled sandstone slabs, flat rock pieces, pebbles and skulls",
+                  "thumb": "content/projects/last-breath/va-rock-model-t.webp"
+                }
+              ],
+              "aspect": "2:1"
+            },
+            {
+              "type": "text",
+              "text": "I didn't model from memory. I gathered sandstone references and cut one canyon photo into four traits: dents, vertical lines, horizontal layers, faceted slabs. Together they became a formation logic: layered slabs, steps between levels like rice paddies, wind-carved dimples.\n\nThe arena stacks follow it, built from separate slabs, flat pieces and pebbles, so the terraces read as strata against the sand. I also sculpted the terrain and used InTerra to blend objects into it.\n\nWhat I'd do differently: my 8K rock textures still looked like 64x64 and clean topology didn't fix it. I suspect texel density but never confirmed it."
+            }
+          ]
+        },
+        {
+          "id": "materials-foliage",
+          "title": "Materials and foliage built from real references",
+          "tools": [
+            "Substance 3D Designer",
+            "Blender",
+            "Unity"
+          ],
+          "blocks": [
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/va-mat-quarry.webp",
+              "alt": "Cracked ground material sphere beside four photos of dry cracked ground from a local quarry",
+              "thumb": "content/projects/last-breath/va-mat-quarry-t.webp"
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/va-mat-spheres.webp",
+              "alt": "Six Substance Designer materials in the arena: three bone, cracked ground, dune sand, smooth sand",
+              "thumb": "content/projects/last-breath/va-mat-spheres-t.webp"
+            },
+            {
+              "type": "text",
+              "text": "I made sand, sandstone, cracked ground and bone in Substance Designer, and used my own quarry photos as reference for the cracks. A huge desert gets boring, so I pushed the sand towards a fluffy, voluminous look that reads strongly 3D, inspired by Dune: Awakening."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/b-foliage-ingame-swallenia.webp",
+              "alt": "Swallenia alexandrae plant on arena sand",
+              "thumb": "content/projects/last-breath/b-foliage-ingame-swallenia-t.webp"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/va-foliage-refs.webp",
+                  "alt": "Reference photos of Swallenia alexandrae in dunes",
+                  "thumb": "content/projects/last-breath/va-foliage-refs-t.webp"
+                },
+                {
+                  "src": "content/projects/last-breath/va-foliage-leaves.webp",
+                  "alt": "Modelled grass with individual leaf geometry",
+                  "thumb": "content/projects/last-breath/va-foliage-leaves-t.webp"
+                }
+              ],
+              "aspect": "4:3"
+            },
+            {
+              "type": "text",
+              "text": "I chose Swallenia alexandrae because its sharp, dangerous look fits the desert. I didn't know how to get volume out of flat planes, so I modelled every leaf. It looked noisy at distance and cost about 30 fps with only 10 plants. That was the wrong way."
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "title": "A boss that picks moves by distance, not by dice",
+          "tools": [
+            "Miro",
+            "Unity"
+          ],
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Kryštof made the boss and its attacks. I researched how a boss should decide, and set it up in Unity."
+            },
+            {
+              "type": "timeline",
+              "items": [
+                {
+                  "label": "Reference finding",
+                  "text": "In Where Winds Meet a boss chained three red special attacks in a row from one recovery stance. It looked like plain randomness."
+                },
+                {
+                  "label": "Rule",
+                  "text": "Pick from a pool of moves filtered by distance, then randomly inside it. Allow everything first; exclude unreachable moves only if playtests feel bad."
+                },
+                {
+                  "label": "My boss",
+                  "text": "A distance category selects from that range's move list. Moves are data assets tuned in the inspector, so a new boss takes about 30 minutes (my estimate)."
+                }
+              ]
+            },
+            {
+              "type": "list",
+              "items": [
+                "Basic attacks can be parried; red specials can be parried and interrupted; gold ones cannot be parried.",
+                "The boss keeps turning towards the player, even mid-attack.",
+                "Recovery time belongs to the move, not to its type.",
+                "Every move carries its own parry, dodge and interrupt toggles."
+              ]
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/va-boss-data.webp",
+              "alt": "Unity inspector: a move asset, a move list for a range, and the boss's full move list",
+              "thumb": "content/projects/last-breath/va-boss-data-t.webp"
+            }
+          ]
+        },
+        {
+          "id": "ui-vfx-animation",
+          "title": "UI, VFX and animation, tuned by playtests",
+          "tools": [
+            "Figma",
+            "Shader Graph",
+            "Unity",
+            "Blender"
+          ],
+          "blocks": [
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/c-ui-hud-final.webp",
+              "alt": "Player and boss health bars over the desert arena",
+              "thumb": "content/projects/last-breath/c-ui-hud-final-t.webp"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/c-ui-title.webp",
+                  "alt": "Title screen",
+                  "thumb": "content/projects/last-breath/c-ui-title-t.webp"
+                },
+                {
+                  "src": "content/projects/last-breath/c-ui-pause.webp",
+                  "alt": "Pause menu",
+                  "thumb": "content/projects/last-breath/c-ui-pause-t.webp"
+                },
+                {
+                  "src": "content/projects/last-breath/c-ui-controls.webp",
+                  "alt": "Controls screen",
+                  "thumb": "content/projects/last-breath/c-ui-controls-t.webp"
+                }
+              ],
+              "aspect": "16:9"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/anim-run.gif",
+                  "alt": "Player run cycle"
+                },
+                {
+                  "src": "content/projects/last-breath/vfx-desert-dust.gif",
+                  "alt": "Desert dust effect"
+                }
+              ],
+              "aspect": "2:1"
+            },
+            {
+              "type": "list",
+              "items": [
+                "UI: I designed the HUD, menus and controls in Figma and built them in Unity. Playtests added a target prompt, hid the UI outside the arena and removed the boss bar on death.",
+                "Feel: the roll cost too much stamina, so I enlarged the pool and cut regeneration from 2 s to 1 s.",
+                "VFX: Shader Graph beat the Particle System for complex effects; combining both works best.",
+                "Animation: I animated the player on a ready-made rig. Great to animate, horrible to retarget and my biggest mistake. The roll came out best."
+              ]
+            },
+            {
+              "type": "video",
+              "provider": "youtube",
+              "id": "sHblOkED640",
+              "title": "Last Breath cutscene"
+            }
+          ]
+        },
+        {
+          "id": "also",
+          "title": "Also",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                "Game lead: plan and task tracking for the two of us.",
+                "Cutscene: I studied Elden Ring cuts shot by shot (cut on movement, shots of about 8 s, music before the end), then built it in Unity Timeline.",
+                "LowSpec mode: about +40 FPS, dust particles included.",
+                "A wiki for resources, because I kept forgetting where things were and which bugs were fixed."
+              ]
+            },
+            {
+              "type": "link",
+              "label": "Gameplay video",
+              "url": "https://youtu.be/Bb2fx1DfGMc",
+              "note": "Older build"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "last-breath-v2b",
+      "title": "Last Breath",
+      "status": "Draft B: thinking process",
+      "tagline": "A souls-like boss fight in a sandstorm desert. I led the project and built it in Unity, and my own work was the environment, materials, UI and the boss behaviour.",
+      "hero": "content/projects/last-breath/a-boss-charge.webp",
+      "facts": [
+        {
+          "label": "Role",
+          "value": "Game lead"
+        },
+        {
+          "label": "Team",
+          "value": "2 people, with Kryštof Drahovzal (3D models, boss animations, attack design)"
+        },
+        {
+          "label": "Duration",
+          "value": "4 months"
+        },
+        {
+          "label": "Engine",
+          "value": "Unity"
+        }
+      ],
+      "tools": [
+        "Unity",
+        "Substance 3D Designer",
+        "Blender",
+        "Shader Graph",
+        "Figma",
+        "Miro"
+      ],
+      "links": [
+        {
+          "label": "Last Breath on itch.io",
+          "url": "https://vedasir.itch.io/lastbreath"
+        },
+        {
+          "label": "ArtStation: Desert Materials",
+          "url": "https://www.artstation.com/artwork/x3lkJr"
+        },
+        {
+          "label": "ArtStation: Foliage",
+          "url": "https://www.artstation.com/artwork/8B2JB6"
+        },
+        {
+          "label": "ArtStation profile",
+          "url": "https://www.artstation.com/vertirico"
+        },
+        {
+          "label": "Boss AI research (Miro)",
+          "url": "https://miro.com/app/board/uXjVG765l3I=/?share_link_id=472398303026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "rocks",
+          "title": "Reading rocks before building them",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I did not model rocks from memory. I collected sandstone references, cut one canyon photo into four traits and turned them into a rule: stacked slabs, steps between levels like rice paddies, wind-carved dimples. The arena stacks are built from that rule, with separate layered slabs, flat pieces and pebbles."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/b-rock-analysis.webp",
+              "thumb": "content/projects/last-breath/b-rock-analysis-t.webp",
+              "alt": "Canyon reference cut into four trait crops"
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/b-ingame-rock-terraces.webp",
+              "thumb": "content/projects/last-breath/b-ingame-rock-terraces-t.webp",
+              "alt": "Layered rock terraces in the arena"
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/vb-rock-model.webp",
+              "thumb": "content/projects/last-breath/vb-rock-model-t.webp",
+              "alt": "Modelled rock slabs, pebbles and skulls"
+            },
+            {
+              "type": "callout",
+              "title": "Next time",
+              "text": "My 8K rock textures still looked like 64x64, and clean topology did not fix it. I suspect texel density but never confirmed it. I would check that first."
+            }
+          ]
+        },
+        {
+          "id": "sand",
+          "title": "Sand that is not boring",
+          "tools": [
+            "Substance 3D Designer"
+          ],
+          "blocks": [
+            {
+              "type": "text",
+              "text": "A huge desert gets dull fast, so I aimed for fluffy, voluminous sand that reads strongly 3D, inspired by Dune: Awakening. I built the sand, sandstone, cracked ground and bones in Substance Designer. For the cracked ground I used my own photos from a local quarry."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/vb-mat-spheres.webp",
+              "thumb": "content/projects/last-breath/vb-mat-spheres-t.webp",
+              "alt": "Six desert materials on spheres in the arena"
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/vb-mat-quarry.webp",
+              "thumb": "content/projects/last-breath/vb-mat-quarry-t.webp",
+              "alt": "Cracked ground material beside quarry photos"
+            }
+          ]
+        },
+        {
+          "id": "foliage",
+          "title": "The plant that cost 30 fps",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I picked Swallenia alexandrae because its sharp look suits a hostile desert. I did not know how to get volume from flat planes, so I modelled every leaf. It looked noisy at distance and cost about 30 fps with only 10 plants on the map. That was the wrong way."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/b-foliage-ingame-swallenia.webp",
+              "thumb": "content/projects/last-breath/b-foliage-ingame-swallenia-t.webp",
+              "alt": "Swallenia plant on sand in the engine"
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/vb-foliage-leaves.webp",
+              "thumb": "content/projects/last-breath/vb-foliage-leaves-t.webp",
+              "alt": "Per-leaf plant models"
+            },
+            {
+              "type": "callout",
+              "title": "Next time",
+              "text": "I would look for a cheaper way to get volume before modelling every leaf."
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "title": "A boss that decides by distance",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Before building the boss I played Where Winds Meet and noted what its bosses do on a Miro board. In one test a boss chained three special attacks, which felt like plain randomness. On my flowchart I crossed out \"Random\" and replaced it with: pick moves by distance, then pick randomly inside that pool."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Basic, red and gold attacks: gold cannot be parried, and a parry interrupts only red.",
+                "The boss keeps turning towards the player, even mid-attack.",
+                "Recovery time depends on the move, not on its type.",
+                "Attacks that cannot reach from far away: allow them first, exclude only if playtests feel bad."
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Each attack became a data asset with parry, dodge and interrupt toggles, so I tune the boss in the inspector. I estimate a new boss takes about 30 minutes to set up."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/a-boss-cast.webp",
+              "thumb": "content/projects/last-breath/a-boss-cast-t.webp",
+              "alt": "Boss mid-air above the player"
+            }
+          ]
+        },
+        {
+          "id": "ui",
+          "title": "Seeing the fight",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I designed the HUD, menus and controls in Figma at 1920x1080 and built them in Unity. Playtests changed three things: a target prompt (E), UI hidden outside the arena, and the boss bar removed when the boss dies. The roll also cost too much stamina, so I enlarged the pool and cut regeneration from 2 s to 1 s."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/a-you-died.webp",
+              "thumb": "content/projects/last-breath/a-you-died-t.webp",
+              "alt": "Death screen with boss bar"
+            },
+            {
+              "type": "gallery",
+              "aspect": "16:9",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/c-ui-title.webp",
+                  "thumb": "content/projects/last-breath/c-ui-title-t.webp",
+                  "alt": "Title screen"
+                },
+                {
+                  "src": "content/projects/last-breath/c-ui-pause.webp",
+                  "thumb": "content/projects/last-breath/c-ui-pause-t.webp",
+                  "alt": "Pause menu"
+                },
+                {
+                  "src": "content/projects/last-breath/c-ui-controls.webp",
+                  "thumb": "content/projects/last-breath/c-ui-controls-t.webp",
+                  "alt": "Controls page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cutscene",
+          "title": "Cutting a cutscene like the pros",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I studied Elden Ring cutscenes shot by shot and took four rules: cut on a movement or reaction, keep shots around 8 seconds, start the fight music before the cutscene ends, show the boss only as a silhouette. Then I built the cutscene in Unity Timeline."
+            },
+            {
+              "type": "video",
+              "provider": "youtube",
+              "id": "sHblOkED640",
+              "title": "Last Breath cutscene"
+            }
+          ]
+        },
+        {
+          "id": "also",
+          "title": "Also",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Game lead: planning and task tracking. VFX: Shader Graph combined with particles. Player animation: the roll came out best. LowSpec toggle: about +40 FPS."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "last-breath-v2c",
+      "title": "Last Breath",
+      "status": "Draft C: gallery first",
+      "tagline": "A souls-like boss fight in a sandstorm desert, made in four months by two people. I was game lead and built it in Unity; my focus was environment, materials, UI, VFX and animation.",
+      "hero": "content/projects/last-breath/a-boss-charge.webp",
+      "facts": [
+        {
+          "label": "Role",
+          "value": "Game lead, level design, environment, materials, UI/UX, VFX, player animation"
+        },
+        {
+          "label": "Team",
+          "value": "2: me and Kryštof Drahovzal (3D models, boss animation, attack and narrative design)"
+        },
+        {
+          "label": "Duration",
+          "value": "4 months"
+        },
+        {
+          "label": "Engine",
+          "value": "Unity"
+        },
+        {
+          "label": "Status",
+          "value": "Finished school project"
+        }
+      ],
+      "tools": [
+        "Unity",
+        "Blender",
+        "Substance 3D Designer",
+        "Shader Graph",
+        "InTerra",
+        "Figma",
+        "Miro"
+      ],
+      "links": [
+        {
+          "label": "Last Breath on itch.io",
+          "url": "https://vedasir.itch.io/lastbreath"
+        },
+        {
+          "label": "Foliage (ArtStation)",
+          "url": "https://www.artstation.com/artwork/8B2JB6"
+        },
+        {
+          "label": "Desert Materials (ArtStation)",
+          "url": "https://www.artstation.com/artwork/x3lkJr"
+        },
+        {
+          "label": "ArtStation profile",
+          "url": "https://www.artstation.com/vertirico"
+        },
+        {
+          "label": "Boss AI research (Miro)",
+          "url": "https://miro.com/app/board/uXjVG765l3I=/?share_link_id=472398303026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "in-engine",
+          "title": "In the engine",
+          "blocks": [
+            {
+              "type": "gallery",
+              "aspect": "16:9",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/vc-env-terraces.webp",
+                  "thumb": "content/projects/last-breath/vc-env-terraces-t.webp",
+                  "alt": "Layered rock terraces in the arena"
+                },
+                {
+                  "src": "content/projects/last-breath/vc-env-arena.webp",
+                  "thumb": "content/projects/last-breath/vc-env-arena-t.webp",
+                  "alt": "Arena with rock stack and spears"
+                },
+                {
+                  "src": "content/projects/last-breath/vc-env-dunes.webp",
+                  "thumb": "content/projects/last-breath/vc-env-dunes-t.webp",
+                  "alt": "Dunes with rocks and bones"
+                },
+                {
+                  "src": "content/projects/last-breath/vc-env-rocks-aerial.webp",
+                  "thumb": "content/projects/last-breath/vc-env-rocks-aerial-t.webp",
+                  "alt": "Rock formations seen from above"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rocks",
+          "title": "Reading the rocks",
+          "blocks": [
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/b-rock-analysis.webp",
+              "alt": "Canyon reference photo cut into four traits",
+              "thumb": "content/projects/last-breath/b-rock-analysis-t.webp"
+            },
+            {
+              "type": "text",
+              "text": "I did not model from memory. I cut one canyon photo into four traits: dents, vertical lines, horizontal layers and faceted slabs.\n\nThat became my formation logic: stacked slabs, steps between levels like rice paddies, wind-carved dimples. The arena rocks are built the same way, from layered slabs, flat pieces and pebbles.\n\nThe honest problem: my 8K rock textures looked like 64x64, and clean topology did not fix it. I suspect texel density but never confirmed it."
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "title": "Boss behaviour from reference",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Before building the boss I played Where Winds Meet and wrote down what its bosses do."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Basic, red and gold attacks: everything but gold can be parried, and a parry interrupts only red.",
+                "Dodging inside an attack's area triggers slow motion.",
+                "The boss keeps turning towards the player, even mid-attack.",
+                "Plain random felt wrong, so ours picks moves by distance, then randomly inside that pool."
+              ]
+            },
+            {
+              "type": "text",
+              "text": "After playtests, restarting respawns the boss too, and its health bar no longer stays after it dies."
+            }
+          ]
+        },
+        {
+          "id": "materials",
+          "title": "Materials",
+          "tools": [
+            "Substance 3D Designer"
+          ],
+          "blocks": [
+            {
+              "type": "gallery",
+              "aspect": "1:1",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/b-mat-cracked-ground.webp",
+                  "thumb": "content/projects/last-breath/b-mat-cracked-ground-t.webp",
+                  "alt": "Cracked ground material"
+                },
+                {
+                  "src": "content/projects/last-breath/b-mat-dunes.webp",
+                  "thumb": "content/projects/last-breath/b-mat-dunes-t.webp",
+                  "alt": "Dune sand material"
+                },
+                {
+                  "src": "content/projects/last-breath/b-mat-bone-weathered.webp",
+                  "thumb": "content/projects/last-breath/b-mat-bone-weathered-t.webp",
+                  "alt": "Weathered bone material"
+                },
+                {
+                  "src": "content/projects/last-breath/vc-mat-quarry.webp",
+                  "thumb": "content/projects/last-breath/vc-mat-quarry-t.webp",
+                  "alt": "Own quarry photos",
+                  "caption": "My quarry photos"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Sand, sandstone, cracked ground and bones in Substance Designer; the cracks come from my own quarry photos."
+            }
+          ]
+        },
+        {
+          "id": "foliage",
+          "title": "Foliage",
+          "blocks": [
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/b-foliage-ingame-swallenia.webp",
+              "alt": "Swallenia alexandrae plant in the engine",
+              "thumb": "content/projects/last-breath/b-foliage-ingame-swallenia-t.webp"
+            },
+            {
+              "type": "text",
+              "text": "I modelled every leaf because I could not get volume from flat planes. It cost about 30 fps with only 10 plants: the wrong way to do it."
+            }
+          ]
+        },
+        {
+          "id": "ui",
+          "title": "UI",
+          "tools": [
+            "Figma"
+          ],
+          "blocks": [
+            {
+              "type": "gallery",
+              "aspect": "16:9",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/c-ui-title.webp",
+                  "thumb": "content/projects/last-breath/c-ui-title-t.webp",
+                  "alt": "Title screen"
+                },
+                {
+                  "src": "content/projects/last-breath/c-ui-pause.webp",
+                  "thumb": "content/projects/last-breath/c-ui-pause-t.webp",
+                  "alt": "Pause menu"
+                },
+                {
+                  "src": "content/projects/last-breath/c-ui-controls.webp",
+                  "thumb": "content/projects/last-breath/c-ui-controls-t.webp",
+                  "alt": "Controls page"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Designed in Figma and built in Unity; playtests added a target prompt and hid the UI outside the arena."
+            }
+          ]
+        },
+        {
+          "id": "vfx",
+          "title": "VFX",
+          "tools": [
+            "Shader Graph"
+          ],
+          "blocks": [
+            {
+              "type": "gallery",
+              "aspect": "16:9",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/vfx-desert-dust.gif",
+                  "alt": "Dust effect"
+                },
+                {
+                  "src": "content/projects/last-breath/vfx-preview-arc.gif",
+                  "alt": "Slash arc effect"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Shader Graph beat the Particle System for complex effects; the best results combine both."
+            }
+          ]
+        },
+        {
+          "id": "animation",
+          "title": "Animation",
+          "blocks": [
+            {
+              "type": "gif",
+              "src": "content/projects/last-breath/anim-run.gif",
+              "alt": "Player run cycle"
+            },
+            {
+              "type": "text",
+              "text": "I animated the player on a ready-made third-party rig: great to animate, horrible to retarget, and my biggest mistake. The roll came out best."
+            }
+          ]
+        },
+        {
+          "id": "cutscene",
+          "title": "Cutscene",
+          "tools": [
+            "Unity"
+          ],
+          "blocks": [
+            {
+              "type": "video",
+              "provider": "youtube",
+              "id": "sHblOkED640",
+              "title": "Last Breath cutscene"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
