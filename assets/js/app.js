@@ -15,9 +15,6 @@
   // smallest body text (16px in the design) still scales to ~11px. Keep in sync with responsive.css.
   const COMPACT = window.matchMedia('(max-width: 1319px)');
   const WIKI_MIN_HEIGHT = 1671;
-  const PANEL_TOP = 147;
-  const PANEL_MIN_HEIGHT = 1524;
-  const PANEL_SIDEBAR_TOP = 411;
   const COLUMN_X = [85, 446, 807, 1168, 1529];
   const CARD = 307;
   const GAP = 54;
@@ -31,11 +28,10 @@
   const stage = $('#stage');
   const portfolio = $('#portfolio');
   const wiki = $('#wiki');
-  const panel = $('#article');
   const cardsEl = $('#cards');
-  const toPortfolio = $('#to-portfolio');
 
   let articles = [];
+  Wiki.article.init({ wiki, cards: cardsEl, compact: COMPACT });
 
   /* ---------- scale to viewport ---------- */
   // >= 1320px: the 1:1 design canvas is scaled to the viewport width.
@@ -65,12 +61,23 @@
     return (String(name || '').trim().charAt(0) || '?').toUpperCase();
   }
 
+  // Person bubble. The name shows as a tooltip on hover and keyboard focus (CSS, from data-name).
+  // left/top are optional: omit them when the bubble sits in a flow layout.
   function avatar(size, name, left, top) {
     const a = el('span', 'avatar ' + size, initial(name));
-    a.style.left = left + 'px';
-    a.style.top = top + 'px';
+    const full = String(name || '').trim();
+    if (full) {
+      a.dataset.name = full;
+      a.tabIndex = 0;
+      a.setAttribute('role', 'img');
+      a.setAttribute('aria-label', full);
+    }
+    if (typeof left === 'number') a.style.left = left + 'px';
+    if (typeof top === 'number') a.style.top = top + 'px';
     return a;
   }
+  window.Wiki = window.Wiki || {};
+  window.Wiki.util = { el, safeAsset, avatar };
 
   /* ---------- wiki grid ---------- */
   function slotPosition(index, bottoms) {
@@ -145,87 +152,18 @@
     cardsEl.dataset.bottom = String(lowest);
   }
 
-  /* ---------- article panel ---------- */
-  function renderArticle(article) {
-    const cover = $('#a-cover');
-    cover.src = safeAsset(article.cover);
-    cover.alt = '';
-
-    const author = $('#a-author');
-    author.textContent = initial(article.author);
-    author.title = article.author || '';
-
-    const contributors = $('#a-contributors');
-    contributors.textContent = '';
-    (article.contributors || []).forEach((name, i) => {
-      const a = avatar('sm', name, 283 + i * 55, 395);
-      a.title = name;
-      contributors.append(a);
-    });
-
-    $('#a-title').textContent = article.title;
-    $('#a-intro').textContent = article.intro || '';
-    $('#a-result').textContent = article.result || '';
-
-    const content = $('#a-content');
-    content.textContent = '';
-    const blocks = Array.isArray(article.content) ? article.content : [];
-    content.classList.toggle('is-placeholder', blocks.length === 0);
-    if (blocks.length === 0) {
-      content.append(el('span', 'placeholder-label', 'Volny content'));
-    } else if (window.Wiki && window.Wiki.blocks) {
-      window.Wiki.blocks.render(content, blocks);
-    }
-
-    // Sidebar: "Files & Refferences" links (https only), "Apps used", table of contents (= heading texts).
-    const files = $('#a-files');
-    files.textContent = '';
-    (Array.isArray(article.files) ? article.files : []).slice(0, 8).forEach((f) => {
-      let url;
-      try { url = new URL(f && f.url); } catch (e) { return; }
-      if (url.protocol !== 'https:' || url.username || url.password) return;
-      const link = el('a', 't-link', String((f && f.label) || url.hostname).slice(0, 60));
-      link.href = url.href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer nofollow ugc';
-      const li = el('li', '');
-      li.append(link);
-      files.append(li);
-    });
-    const apps = $('#a-apps');
-    apps.textContent = '';
-    (Array.isArray(article.apps) ? article.apps : []).slice(0, 8).forEach((name) => apps.append(el('li', '', String(name).slice(0, 40))));
-
-    const toc = $('#a-toc');
-    toc.textContent = '';
-    const steps = Array.isArray(article.steps) ? article.steps : [];
-    steps.slice(0, 40).forEach((step) => toc.append(el('li', '', String(step))));
-    $('.sb-scroll', panel).hidden = steps.length === 0;
-
-    fitPanel();
-  }
-
-  // The black sidebar is absolutely positioned (as in the design); make the panel at least as tall as it.
-  function fitPanel() {
-    panel.style.minHeight = '';
-    if (COMPACT.matches) return;
-    const need = PANEL_SIDEBAR_TOP + $('.sidebar', panel).scrollHeight;
-    if (need > PANEL_MIN_HEIGHT) panel.style.minHeight = need + 'px';
-  }
-
   /* ---------- wiki page height ---------- */
-  // The wiki is a fixed-height canvas; make it tall enough for the card grid and for the open article panel,
-  // whose height depends on its content. The fluid layout (< 1320px) uses auto height.
+  // The wiki is a fixed-height canvas; make it tall enough for the card grid (the article panel is a
+  // viewport-fixed overlay, see assets/js/article.js). The fluid layout (< 1320px) uses auto height.
   function sizeWiki() {
     if (wiki.hidden) return;
     if (COMPACT.matches) { wiki.style.height = ''; return; }
     const bottom = Number(cardsEl.dataset.bottom || 0) + 85;
-    const panelBottom = !panel.hidden ? PANEL_TOP + panel.offsetHeight : 0;
-    wiki.style.height = Math.max(WIKI_MIN_HEIGHT, bottom, panelBottom) + 'px';
+    wiki.style.height = Math.max(WIKI_MIN_HEIGHT, bottom) + 'px';
   }
-  if (window.ResizeObserver) new ResizeObserver(sizeWiki).observe(panel);
 
   /* ---------- routing (instant) ---------- */
+  let lastOnWiki;
   function route() {
     const parts = location.hash.replace(/^#/, '').split('/').filter(Boolean);
     if (window.Wiki.projects.route(parts)) return; // #/project/<slug> (assets/js/projects.js)
@@ -235,22 +173,21 @@
 
     portfolio.hidden = onWiki;
     wiki.hidden = !onWiki;
-    panel.hidden = !article;
-    wiki.classList.toggle('has-panel', !!article);
-    toPortfolio.style.visibility = article ? 'hidden' : '';
+    // Switching between pages resets the scroll; opening/closing an article must not touch it.
+    if (onWiki !== lastOnWiki) window.scrollTo(0, 0);
+    lastOnWiki = onWiki;
 
-    if (article) renderArticle(article);
+    if (article) Wiki.article.open(article); else Wiki.article.close();
     sizeWiki();
 
     document.title = onWiki
       ? 'Risova game dev wikina' + (article ? ' – ' + article.title : '')
       : 'Richard Janiš – Game Dev';
-    window.scrollTo(0, 0);
     fit();
   }
 
   window.addEventListener('hashchange', route);
-  COMPACT.addEventListener('change', () => { fit(); if (!panel.hidden) fitPanel(); sizeWiki(); });
+  COMPACT.addEventListener('change', () => { fit(); sizeWiki(); });
 
   fetch('content/articles.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : { articles: [] }))

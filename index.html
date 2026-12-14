@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://wiki-submit.janisrisa.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Richard Janiš – Game Dev</title>
   <link rel="preload" href="assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -85,44 +85,60 @@
 
       <div id="cards" class="cards"></div>
 
-      <!-- Article panel -->
+      <!-- Article panel: viewport-fixed overlay with its own scroll (assets/js/article.js) -->
       <article id="article" class="article" hidden>
-        <img class="cover" id="a-cover" src="" alt="">
-
         <a class="close-btn" id="close" href="#/wiki">
           <img class="x" src="assets/img/icon-close.png" alt="" width="31" height="26">
           <span class="close-label">Close</span>
         </a>
 
-        <div class="avatar a-author" id="a-author"></div>
-        <span class="t-label label-author">Author</span>
-        <div id="a-contributors"></div>
-        <span class="t-label label-contributors">Contributors</span>
+        <div class="a-scroll" id="a-scroll" tabindex="-1">
+          <div class="a-sheet" id="a-sheet">
+            <img class="cover" id="a-cover" src="" alt="">
 
-        <h1 class="a-title" id="a-title"></h1>
+            <div class="a-author" id="a-author"></div>
+            <span class="t-label label-author">Author</span>
+            <div class="a-contributors" id="a-contributors" hidden>
+              <span class="t-label label-contributors">Contributors</span>
+            </div>
+            <div class="a-votes" id="a-votes"></div>
 
-        <div class="a-main">
-          <section class="a-block a-intro">
-            <h2 class="t-h2">Introduction (What this solves/Teaches)</h2>
-            <div class="t-p a-text" id="a-intro"></div>
-          </section>
+            <div class="a-body">
+              <h1 class="a-title" id="a-title"></h1>
 
-          <div class="a-content" id="a-content"></div>
+              <div class="a-main">
+                <section class="a-block a-intro" id="a-sec-intro">
+                  <h2 class="t-h2">Introduction (What this solves/Teaches)</h2>
+                  <div class="t-p a-text" id="a-intro"></div>
+                </section>
 
-          <section class="a-block a-result">
-            <h2 class="t-h2">Result (Output of this, presentable screen of before after if possible)</h2>
-            <div class="t-p a-text" id="a-result"></div>
-          </section>
+                <div class="a-content" id="a-content"></div>
+
+                <section class="a-block a-result" id="a-sec-result">
+                  <h2 class="t-h2">Result (Output of this, presentable screen of before after if possible)</h2>
+                  <div class="t-p a-text" id="a-result"></div>
+                </section>
+              </div>
+            </div>
+
+            <div class="a-side">
+              <aside class="sidebar" id="a-sidebar">
+                <section class="sb-block" id="a-files-block" hidden>
+                  <h2 class="t-h2">Files &amp; Refferences</h2>
+                  <ul class="sb-list" id="a-files"></ul>
+                </section>
+                <section class="sb-block" id="a-apps-block" hidden>
+                  <h2 class="t-h2">Apps used</h2>
+                  <ul class="sb-list" id="a-apps"></ul>
+                </section>
+                <nav class="sb-block" aria-labelledby="a-toc-title">
+                  <h2 class="t-h2" id="a-toc-title">Overview &amp; links</h2>
+                  <ul class="sb-toc" id="a-toc"></ul>
+                </nav>
+              </aside>
+            </div>
+          </div>
         </div>
-
-        <aside class="sidebar">
-          <h2 class="t-h2 sb-files">Files &amp; Refferences</h2>
-          <ul class="sb-list sb-files-list" id="a-files"></ul>
-          <h2 class="t-h2 sb-apps">Apps used</h2>
-          <ul class="sb-list sb-apps-list" id="a-apps"></ul>
-          <ul class="sb-toc" id="a-toc"></ul>
-          <span class="sb-scroll"></span>
-        </aside>
       </article>
     </main>
 
@@ -145,6 +161,8 @@
   <script src="assets/js/config.js"></script>
   <script src="assets/js/blocks.js"></script>
   <script src="assets/js/projects.js"></script>
+  <script src="assets/js/votes.js"></script>
+  <script src="assets/js/article.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
