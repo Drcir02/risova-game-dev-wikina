@@ -37,8 +37,9 @@ viewport width. A mobile layout was not part of the design, so there is none yet
 ## Articles
 
 * Every article lives in `content/articles/<slug>/article.json` (+ images next to it).
-* `content/articles.json` is built from those folders by `scripts/build-manifest.mjs`
-  (run automatically on deploy, and runnable locally with `node scripts/build-manifest.mjs`).
+* The published site is built into `dist/` by `scripts/build.mjs` (run automatically on deploy by
+  `.github/workflows/pages.yml`, and runnable locally with `node scripts/build.mjs`). It adds every valid,
+  approved `submissions/<id>/` folder as an article; invalid ones are skipped.
 * Article text is always inserted with `textContent`; raw HTML in a submission is shown as text, never executed.
 
 ### Public submissions with your approval
@@ -47,7 +48,7 @@ Anyone can write an article from the wiki's **Contribute** page. It does **not**
 a free Cloudflare Worker validates it and opens a **pull request** in this repository.
 You read it on GitHub; **merging the PR approves it** (a GitHub Action republishes the site),
 **closing the PR rejects it**. Setup steps (Cloudflare account, GitHub token, Pages) are in
-[`docs/SETUP.md`](docs/SETUP.md).
+[`setup/OWNER-CHECKLIST.md`](setup/OWNER-CHECKLIST.md).
 
 ## Fonts
 

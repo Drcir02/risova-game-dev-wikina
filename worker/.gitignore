@@ -1,0 +1,7 @@
+# Never commit local secrets or tooling state.
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+.wrangler/
+node_modules/

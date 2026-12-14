@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GitHub App helper</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  section[hidden] { display: none; }
+  button, .button { font: inherit; padding: .5rem 1rem; cursor: pointer; }
+  input[type=text] { font: inherit; padding: .4rem; width: 20rem; max-width: 100%; }
+  pre { background: #f3f3f3; padding: .75rem; overflow-x: auto; }
+  .error { background: #fde8e8; border: 1px solid #c33; padding: .75rem; }
+  .note { color: #555; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>GitHub App for wiki submissions</h1>
+<p class="note">This page runs only on your computer. Your private key never leaves your browser and is never stored: it is offered as a file to save, once.</p>
+<div id="error" class="error" hidden></div>
+
+<section id="start" hidden>
+  <p>Step 1 of 3. This asks GitHub to create a small App that can only do two things on the one repository you pick: write files on branches and open pull requests. It has no access to workflows and cannot publish anything by itself.</p>
+  <form id="create" method="post">
+    <p><label>App name (must be unique on GitHub, max 34 characters)<br>
+    <input id="name" type="text" maxlength="34" value="Wiki submissions"></label></p>
+    <input id="manifest" type="hidden" name="manifest">
+    <p><button type="submit">Create the GitHub App</button></p>
+  </form>
+  <p class="note">GitHub shows you what will be created. Check the permissions (Contents: read and write, Pull requests: read and write, Metadata: read) and click the green button there.</p>
+</section>
+
+<section id="created" hidden>
+  <p>Step 2 of 3. The App <strong id="slug"></strong> exists (App ID <strong id="appId"></strong>).</p>
+  <p><button id="download" type="button">Save the private key file (key-pkcs8.pem)</button></p>
+  <p class="note">Save it now: this page cannot show it again. If you lose it, open the App's settings on GitHub and generate a new key.</p>
+  <p>Then install the App on the one repository:
+  <a id="install" class="button" href="#" rel="noreferrer">Install the App</a></p>
+  <p class="note">On GitHub choose "Only select repositories" and pick <code>Drcir02/risova-game-dev-wikina</code>.</p>
+</section>
+
+<section id="installed" hidden>
+  <p>Step 3 of 3. The App is installed. Put these two lines in <code>worker/wrangler.toml</code> under <code>[vars]</code> (they are not secret):</p>
+  <pre id="vars"></pre>
+  <p class="note" id="noAppId" hidden>The App ID was not remembered by this browser tab: open the App's settings page on GitHub, it is shown there as "App ID".</p>
+  <p>Then follow <code>setup/OWNER-CHECKLIST.md</code> from the step "Add the private key to Cloudflare".</p>
+</section>
+
+<script type="module" src="/app.mjs"></script>
+</body>
+</html>

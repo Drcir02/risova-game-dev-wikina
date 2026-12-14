@@ -1,0 +1,14 @@
+{
+  "name": "wiki-submit-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Worker that turns wiki article submissions into GitHub pull requests.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "3.114.17"
+  }
+}

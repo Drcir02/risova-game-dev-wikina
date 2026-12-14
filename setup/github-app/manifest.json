@@ -1,0 +1,18 @@
+{
+  "name": "Wiki submissions",
+  "url": "https://github.com/Drcir02/risova-game-dev-wikina",
+  "hook_attributes": {
+    "url": "https://example.com/unused",
+    "active": false
+  },
+  "redirect_url": "http://127.0.0.1:8765/",
+  "setup_url": "http://127.0.0.1:8765/",
+  "setup_on_update": false,
+  "public": false,
+  "request_oauth_on_install": false,
+  "default_events": [],
+  "default_permissions": {
+    "contents": "write",
+    "pull_requests": "write"
+  }
+}

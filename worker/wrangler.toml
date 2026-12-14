@@ -1,0 +1,40 @@
+# Cloudflare Worker for moderated wiki submissions. See setup/OWNER-CHECKLIST.md.
+# Use wrangler 3.114.17 (it works on Node 18):  npx wrangler@3.114.17 <command>
+#
+# NOTHING SECRET GOES IN THIS FILE. The GitHub App private key is set with:
+#   npx wrangler@3.114.17 secret put GITHUB_APP_KEY < key-pkcs8.pem
+# Optional (only for the Turnstile upgrade):  npx wrangler@3.114.17 secret put TURNSTILE_SECRET
+
+name = "wiki-submit"
+main = "src/index.js"
+compatibility_date = "2025-03-01"
+# nodejs_compat gives the Worker a fast native base64 (node:buffer). Never use btoa loops: they eat the 10 ms CPU budget.
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# Abuse counters (daily cap and per-visitor cap). SQLite-backed Durable Objects are the only kind the Free plan has.
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]
+
+# Public, non-secret settings. `wrangler deploy` applies these, so edit them here and redeploy.
+[vars]
+GITHUB_REPO = "Drcir02/risova-game-dev-wikina"
+# Exact origin of the site (scheme + host, no path, no trailing slash). Several can be comma-separated.
+ALLOWED_ORIGIN = "https://drcir02.github.io"
+# From the GitHub App: the App ID (shown on the App's page) and the installation id (the number at the end of
+# https://github.com/settings/installations/<number>). The helper page in setup/github-app/ shows both.
+GITHUB_APP_ID = ""
+GITHUB_INSTALLATION_ID = ""
+# Kill switch: set to "1" and redeploy (or set it in the Cloudflare dashboard) to answer every submission with "closed".
+PAUSED = ""
+# Optional tuning (defaults shown): submissions per day in total, per visitor per hour, and open unreviewed PRs allowed.
+# DAILY_LIMIT = "30"
+# IP_LIMIT_PER_HOUR = "5"
+# MAX_OPEN_PRS = "20"
+# Testing only: send every GitHub call (including the token exchange) to a fake GitHub instead of api.github.com.
+# GITHUB_API_URL = "http://127.0.0.1:8126"

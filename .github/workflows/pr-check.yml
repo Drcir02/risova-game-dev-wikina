@@ -1,0 +1,54 @@
+# Checks every pull request. The job is called "paths-guard" and is the required status check in the ruleset
+# (setup/ruleset.json). It fails any PR that changes anything other than ONE new folder submissions/<id>/ holding
+# submission.json and its images, and it validates the schema, image sizes and image bytes of that folder.
+#
+# Safety rules for this file:
+#  * trigger is plain pull_request (never the "_target" variant): no secrets, read-only token, fork PRs get nothing more
+#  * the checker code comes from the BASE commit ("trusted/"); the PR's files are checked out beside it as plain
+#    data ("pr/") and are only parsed, never run, installed, or imported
+#  * no ${{ }} expression of anything a contributor controls (title, body, branch name, file names) is used here;
+#    only commit SHAs, which are hex, reach the shell and they go through env
+#  * no path filter: a required check that is skipped by a filter would never report and block the PR forever
+# The owner's own PRs touch other files and are expected to fail this check; the owner merges those through the
+# ruleset's bypass (or pushes directly). See setup/OWNER-CHECKLIST.md.
+name: PR check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  paths-guard:
+    name: paths-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checker code from the base branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+
+      - name: PR content as data (the merge result, full history for the diff)
+        uses: actions/checkout@v7
+        with:
+          path: pr
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Only one new submissions/<id>/ folder, valid JSON, valid images
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node trusted/scripts/validate-submission.mjs --root pr --base "$BASE_SHA"
