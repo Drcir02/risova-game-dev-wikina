@@ -17,9 +17,19 @@ workers_dev = true
 name = "LIMITER"
 class_name = "Limiter"
 
+# Anonymous article votes (SQLite-backed too).
+[[durable_objects.bindings]]
+name = "VOTES"
+class_name = "Votes"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Limiter"]
+
+# v2: anonymous article votes (binding VOTES above, one instance, idFromName("votes")). Secret: VOTE_SALT.
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Votes"]
 
 # Public, non-secret settings. `wrangler deploy` applies these, so edit them here and redeploy.
 [vars]
@@ -36,5 +46,10 @@ PAUSED = ""
 # DAILY_LIMIT = "30"
 # IP_LIMIT_PER_HOUR = "5"
 # MAX_OPEN_PRS = "20"
+# Votes: where content/articles.json is served from (a vote is only accepted for a published slug), and the caps.
+SITE_URL = "https://drcir02.github.io/risova-game-dev-wikina"
+# VOTE_DAILY_CAP = "5000"
+# VOTE_VOTER_PER_HOUR = "60"
+# VOTE_MAX_ROWS = "200000"
 # Testing only: send every GitHub call (including the token exchange) to a fake GitHub instead of api.github.com.
 # GITHUB_API_URL = "http://127.0.0.1:8126"
