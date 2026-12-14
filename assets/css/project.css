@@ -6,12 +6,81 @@
   background-size: 1920px 1763px;
   background-color: #929195; /* continues the image's bottom edge when the content is taller than the design */
   padding-bottom: 85px;
+  overflow: visible; overflow: clip; /* clip, not hidden: a scroll container would stop the overview from sticking */
 }
 #project-back { left: 91px; top: 48px; width: 172px; }
 
 .project-head { position: relative; margin: 222px 85px 0; text-align: center; }
 .project-title { white-space: normal; overflow-wrap: anywhere; outline: none; }
-.project-itch { display: inline-block; margin-top: 16px; }
+.project-status {
+  display: inline-block; margin-top: 8px; padding: 6px 20px; background: var(--black); color: var(--ink);
+  border: 3px solid var(--button-border); white-space: normal; overflow-wrap: anywhere;
+}
+.project-tagline { margin: 16px auto 0; max-width: 1200px; font: 300 28px/42px "Poppins", sans-serif; overflow-wrap: anywhere; }
+.project-status[hidden], .project-tagline[hidden], .project-hero[hidden], .project-actions[hidden], .project-layout[hidden] { display: none; }
+
+.project-hero {
+  position: relative; display: block; width: 1751px; max-width: 100%; height: 411px; margin: 48px 85px 0;
+  object-fit: cover; object-position: center; background: var(--media);
+}
+.project-actions { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 32px 85px 0; }
+.project-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 6px 24px; max-width: 100%;
+  background: var(--black); color: var(--ink); border: 4px solid var(--button-border);
+  white-space: normal; overflow-wrap: anywhere; text-align: center;
+}
+.project-btn[hidden] { display: none; }
+
+/* Write-up: sections (grey reading panel) + sticky Overview (black column), the article page's look */
+.project-layout {
+  position: relative; margin: 64px 85px 0; display: grid; grid-template-columns: 1341px 410px; align-items: stretch;
+}
+.project-side { grid-column: 2; grid-row: 1; min-width: 0; background: var(--black); color: #fff; }
+.project-side-in {
+  position: sticky; top: 0; padding: 66px 24px 40px 55px; box-sizing: border-box;
+  max-height: 100vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #fff transparent;
+}
+.project-toc { width: 100%; }
+.project-sections { grid-column: 1; grid-row: 1; min-width: 0; padding: 48px 67px 50px; background: var(--panel); color: var(--black); }
+
+.pj-section + .pj-section { margin-top: 64px; }
+.pj-heading {
+  font: 600 48px/1.25 "Poppins", sans-serif; letter-spacing: -0.48px; overflow-wrap: anywhere; outline: none;
+}
+.pj-section > * + * { margin-top: 16px; }
+.pj-section > .pj-heading + * { margin-top: 24px; }
+.pj-section > .pj-sub { margin-top: 32px; }
+.pj-text, .pj-caption, .pj-list, .pj-sub, .pj-card { overflow-wrap: anywhere; }
+.pj-list { padding-left: 24px; }
+.pj-list li + li { margin-top: 4px; }
+.pj-figure { margin: 0; min-width: 0; }
+.pj-image { display: block; max-width: 100%; height: auto; background: var(--media); }
+.pj-caption { margin-top: 8px; }
+.pj-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.pj-gallery .pj-figure + .pj-figure { margin-top: 0; }
+.pj-gallery .pj-image { width: 100%; }
+
+.pj-video { position: relative; width: 100%; max-width: 1189px; aspect-ratio: 16 / 9; background: var(--black); }
+.pj-video-btn { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--black); color: #fff; }
+.pj-video-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pj-video-play {
+  position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px;
+  background: var(--black); border: 4px solid var(--button-border); color: #fff;
+}
+.pj-video-tri { width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 14px solid #fff; }
+.pj-video-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.pj-card {
+  display: block; max-width: 1189px; padding: 16px 24px; background: var(--black); color: #fff; border: 4px solid var(--button-border);
+}
+.pj-card > * { display: block; }
+.pj-card-note { margin-top: 6px; color: #ddd; }
+.pj-card-host { margin-top: 6px; color: #aaa; }
+.pj-card:hover { border-color: #fff; }
+
+.project-btn:focus-visible, .pj-card:focus-visible, .pj-video-btn:focus-visible, .project-toc .sb-toc-link:focus-visible, .pj-heading:focus-visible {
+  outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #000;
+}
 
 /* Content blocks (rendered by assets/js/blocks.js): the grey reading panel of the article page */
 .project-body {
@@ -31,7 +100,7 @@
 
 /* Portfolio project banners are links */
 .project-link { display: block; }
-.project-link:focus-visible, .project-itch:focus-visible, #project .nav-btn:focus-visible {
+.project-link:focus-visible, #project .nav-btn:focus-visible {
   outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #000;
 }
 
@@ -39,5 +108,18 @@
   #project { padding: 16px 16px 48px; min-height: 100vh; }
   #project .project-head { flex: 0 0 100%; margin: 0; }
   #project .project-title { font-size: clamp(32px, 9vw, 96px); line-height: 1.5; }
+  #project .project-status { margin-top: 4px; }
+  #project .project-tagline { font-size: clamp(18px, 4.6vw, 28px); line-height: 1.5; margin-top: 12px; }
+  #project .project-hero { flex: 0 0 100%; width: 100%; height: auto; margin: 0; aspect-ratio: 1751 / 411; min-height: 120px; }
+  #project .project-actions { flex: 0 0 100%; margin: 0; }
+  #project .project-btn { font-size: 16px; }
+  #project .project-layout { flex: 0 0 100%; width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; }
+  #project .project-side { background: var(--black); }
+  #project .project-side-in { position: static; padding: 20px 16px 24px; }
+  #project .project-toc li { margin-top: 12px; }
+  #project .project-toc li:first-child { margin-top: 12px; }
+  #project .project-sections { padding: 24px 16px 32px; }
+  #project .pj-heading { font-size: clamp(28px, 7vw, 40px); }
+  #project .pj-section + .pj-section { margin-top: 48px; }
   #project .project-body { flex: 0 0 100%; width: 100%; max-width: 900px; margin: 0 auto; padding: 24px 16px 32px; }
 }

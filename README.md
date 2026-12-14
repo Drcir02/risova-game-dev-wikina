@@ -66,6 +66,31 @@ Each project on the portfolio opens its own page at `#/project/<slug>`, read fro
   to the portfolio in `index.html`: copy one `<article class="project">` line, set its image and `href="#/project/<slug>`.
   A slug that is not in the JSON sends the visitor back to the portfolio.
 
+## Project pages
+
+A project can be a full write-up. Besides `title` and `itch`, an entry in `content/projects.json` takes:
+
+```json
+{ "slug": "last-breath", "title": "Last Breath", "tagline": "...", "status": "In development",
+  "itch": "https://...", "hero": "content/projects/last-breath/hero.webp",
+  "links": [{ "label": "ArtStation", "url": "https://..." }],
+  "sections": [{ "id": "level-design", "title": "Level design", "blocks": [ { "type": "text", "text": "..." } ] }] }
+```
+
+* `tagline`, `status`, `hero`, `links` and `sections` are all optional; whatever is missing is not shown. `links` and
+  the itch link are https only (no credentials) and open in a new tab. `hero` is an image path.
+* Every `sections[]` entry becomes a section with an anchored heading and an entry in the sticky **Overview** sidebar
+  (a compact block above the sections on narrow screens). `id` is lowercase letters, digits, hyphens; max 12 sections,
+  40 blocks per section. The old `blocks` array still works and is shown in its grey panel.
+* Block types in `sections[].blocks` (anything invalid is skipped silently):
+  `{type:"text", text}` (blank line = new paragraph, max 6000 chars), `{type:"heading", text}` (sub-heading),
+  `{type:"list", items:[..]}`, `{type:"image", src, alt, caption?}`, `{type:"gif", src, alt, caption?}`,
+  `{type:"gallery", images:[{src, alt, caption?}]}` (up to 6),
+  `{type:"video", provider:"youtube", id:"<11 chars>", title, poster?}` (nothing is loaded from YouTube until the
+  visitor clicks play; then `youtube-nocookie.com` is embedded) and `{type:"link", label, url, note?}` (https card).
+* Image paths (`src`, `poster`, `hero`) must be `content/projects/<slug>/<file>` ending `.webp`, `.jpg`, `.png` or
+  `.gif`, with no `..`. Put the files in that folder.
+
 ## Fonts
 
 * **Poppins** – SIL Open Font License 1.1 (`assets/fonts/OFL-Poppins.txt`).

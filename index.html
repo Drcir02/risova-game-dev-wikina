@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://wiki-submit.janisrisa.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://wiki-submit.janisrisa.workers.dev; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Richard Janiš – Game Dev</title>
   <link rel="preload" href="assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -51,7 +51,7 @@
       <section class="projects" aria-label="Projects">
         <article class="project"><a class="project-link" href="#/project/last-breath"><img src="assets/img/project-1.webp" width="1751" height="307" alt="Last Breath"></a></article>
         <article class="project"><a class="project-link" href="#/project/ufo-redacted"><img src="assets/img/project-2.webp" width="1751" height="307" alt="UFO:Redacted"></a></article>
-        <article class="project"><a class="project-link" href="#/project/project-3"><img src="assets/img/project-3.webp" width="1751" height="307" alt="Project 3"></a></article>
+        <article class="project"><a class="project-link" href="#/project/project-3"><img src="assets/img/project-3.webp" width="1751" height="307" alt="Unannounced project"></a></article>
       </section>
     </main>
 
@@ -151,8 +151,25 @@
 
       <header class="project-head">
         <h1 class="t-display project-title" id="p-title" tabindex="-1"></h1>
-        <a class="t-link project-itch" id="p-itch" href="https://vedasir.itch.io/" target="_blank" rel="noopener noreferrer" hidden>Itch.io</a>
+        <p class="t-label project-status" id="p-status" hidden></p>
+        <p class="project-tagline" id="p-tagline" hidden></p>
       </header>
+
+      <img class="project-hero" id="p-hero" alt="" width="1751" height="411" hidden>
+
+      <div class="project-actions" id="p-actions" hidden>
+        <a class="t-ui project-btn" id="p-itch" href="https://vedasir.itch.io/" target="_blank" rel="noopener noreferrer" hidden>Itch.io</a>
+      </div>
+
+      <div class="project-layout" id="p-layout" hidden>
+        <aside class="project-side" aria-label="Overview">
+          <div class="project-side-in">
+            <h2 class="t-h2" id="p-ov-h">Overview</h2>
+            <ul class="sb-toc project-toc" id="p-toc" aria-labelledby="p-ov-h"></ul>
+          </div>
+        </aside>
+        <div class="project-sections" id="p-sections"></div>
+      </div>
 
       <div class="project-body" id="p-body" hidden></div>
     </main>

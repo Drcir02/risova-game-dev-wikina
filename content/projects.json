@@ -1,7 +1,648 @@
 {
   "projects": [
-    { "slug": "last-breath", "title": "Last Breath", "itch": "https://vedasir.itch.io/lastbreath", "blocks": [] },
-    { "slug": "ufo-redacted", "title": "UFO:Redacted", "itch": "https://vedasir.itch.io/uforedacted", "blocks": [] },
-    { "slug": "project-3", "title": "Project 3", "itch": "https://vedasir.itch.io/", "blocks": [] }
+    {
+      "slug": "last-breath",
+      "title": "Last Breath",
+      "itch": "https://vedasir.itch.io/lastbreath",
+      "tagline": "A souls-like desert arena boss fight in Unity, made by a team. I worked on game design, UX/UI, environment and level design, player animation, VFX, boss behaviour and code.",
+      "status": "Pre-alpha",
+      "hero": "content/projects/last-breath/game-hero.webp",
+      "links": [
+        {
+          "label": "ArtStation profile",
+          "url": "https://www.artstation.com/vertirico"
+        },
+        {
+          "label": "Last Breath - Foliage (ArtStation)",
+          "url": "https://www.artstation.com/artwork/8B2JB6"
+        },
+        {
+          "label": "Last Breath - Desert Materials (ArtStation)",
+          "url": "https://www.artstation.com/artwork/x3lkJr"
+        }
+      ],
+      "sections": [
+        {
+          "id": "game",
+          "title": "The game",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Last Breath is a souls-like arena boss fight. The stated focus was playability and combat, with visuals inspired by Elden Ring, Sekiro and Where Winds Meet. You fight one large boss, Gholm the Unchained Beast, in a desert arena in a sandstorm.\n\nIt is a team project made in Unity. The build is pre-alpha."
+            },
+            {
+              "type": "video",
+              "provider": "youtube",
+              "id": "Bb2fx1DfGMc",
+              "title": "Pre-Alpha Gameplay",
+              "poster": "content/projects/last-breath/game-hero.webp"
+            },
+            {
+              "type": "heading",
+              "text": "My role"
+            },
+            {
+              "type": "list",
+              "items": [
+                "Game design and technical design",
+                "Player animation, on a third-party rig",
+                "Environment art and level design: terrain sculpting, materials, foliage, a few models (rocks, pebbles, a human skull)",
+                "Visual effects, with Shader Graph and the particle system",
+                "UI and UX: menus, health and stamina bars, control prompts",
+                "Boss behaviour and AI",
+                "Coding and implementation",
+                "Cutscenes"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "My teammate Kryštof Drahovzal made the 3D models (environment assets, boss, player, swords), the boss animations and the rigging work, and designed the boss attacks. Narrative design is also on his role list. He started with no experience in modelling, texturing, animating or rigging and learned by trial and error. The rig I animate the player with is third-party (see Player animation and rigging)."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/game-screens.webp",
+                  "alt": "Four screenshots: the title screen with New Game, Options, Credits and Quit Game; the boss leaping in a sandstorm with the player below; a close view of the boss with a spear and shield; the YOU DIED screen with a Respawn button.",
+                  "caption": "Title screen, the fight, and the death screen."
+                },
+                {
+                  "src": "content/projects/last-breath/game-desert.webp",
+                  "alt": "Four in-game screenshots of the desert arena: red rock formations, sandstorm haze, a large skull and rib bones, spears stuck in the sand and a tall dark shape.",
+                  "caption": "The desert arena."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "What is still missing"
+            },
+            {
+              "type": "list",
+              "items": [
+                "A training location before the arena that teaches the basics (tutorial)",
+                "A final cutscene",
+                "Polish for character animation and rigging"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Known bugs are listed under Playtesting and polish."
+            }
+          ]
+        },
+        {
+          "id": "animation",
+          "title": "Player animation and rigging",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I made the player animations. I did not make the rig: I used a ready-made character rig by Pierick Piccaut.\n\nIt was great to animate with and horrible to retarget and export. I count choosing it as the biggest mistake of the project. Next time I would use the engine's rig or build a custom one, and I still will not rig a character myself."
+            },
+            {
+              "type": "gif",
+              "src": "content/projects/last-breath/anim-run.gif",
+              "alt": "The player character running across a desert, holding a scythe-like weapon.",
+              "caption": "Player run cycle in the desert."
+            },
+            {
+              "type": "heading",
+              "text": "What I learned about animating"
+            },
+            {
+              "type": "text",
+              "text": "I did not make the rig, but I learned to use IK and other rig tools: constraints and custom properties, pose libraries for hands, and item (weapon) animation. That includes swapping the item between hands in the middle of an animation, for example a sword thrown from one hand and caught with the other, or held with two hands."
+            },
+            {
+              "type": "heading",
+              "text": "Animator controllers in Unity"
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/anim-animator-graphs.webp",
+              "alt": "Three Unity Animator state graphs: one with Attack 1 to 3 and Rec 1 to 2 states, one with Movement, Roll, Parry, Knockback and Death states, and a larger graph with many states.",
+              "caption": "Animator state graphs in Unity."
+            },
+            {
+              "type": "heading",
+              "text": "How it turned out"
+            },
+            {
+              "type": "text",
+              "text": "The roll animation is solid, and playtests gave it good feedback. The rest of the animation is weaker, and character animation and rigging are on my polish list."
+            }
+          ]
+        },
+        {
+          "id": "environment",
+          "title": "Environment and level design",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I worked on the environment and level design: terrain sculpting, materials, some models, foliage and the InTerra shader."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/env-arena-ingame-shots.webp",
+              "alt": "Four in-game screenshots of the desert arena: red rock formations, sandstorm haze, a large skull and rib bones, spears stuck in the sand and a tall dark shape.",
+              "caption": "The arena in the game."
+            },
+            {
+              "type": "heading",
+              "text": "What I worked on"
+            },
+            {
+              "type": "list",
+              "items": [
+                "Terrain sculpting",
+                "Materials for sand, sandstone, rocks, cracked ground and bones, made in Substance Designer",
+                "Some models: rocks, pebbles and a human skull",
+                "Foliage, chosen for a desert with very little vegetation",
+                "The InTerra shader, for integrating objects into the terrain",
+                "Using the game's narrative"
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "Blending objects into the terrain"
+            },
+            {
+              "type": "text",
+              "text": "My slide titled \"Object into Terrain integration\" compares a standard shader (top) with InTerra (bottom) on rocks in snowy terrain. It is not from Last Breath. With InTerra, snow lies on and between the rocks."
+            },
+            {
+              "type": "heading",
+              "text": "Composition around the arena"
+            },
+            {
+              "type": "text",
+              "text": "In my foliage showcase I describe choosing plants that help the composition and framing of the arena without cluttering it. The entrance view below is the first image of that showcase. The Foliage section has more."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/env-arena-entrance.webp",
+              "alt": "Entrance to the boss arena in a red-lit desert: layered rock ledges, curved tusk-like bones standing in the sand and spiky plants in the foreground.",
+              "caption": "Entrance to the boss arena."
+            }
+          ]
+        },
+        {
+          "id": "props",
+          "title": "Rocks and skull",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I modeled the rocks, pebbles and a human skull. The render shows a large stack of layered sandstone slabs, smaller flat rock pieces with loose pebbles, and the skull in three copies."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/props-rocks-skull.webp",
+              "alt": "Render of a large stack of layered sandstone slabs, a few smaller flat rock pieces with loose pebbles, and three white skulls.",
+              "caption": "The layered sandstone formation, smaller rock pieces and pebbles, and three skulls."
+            },
+            {
+              "type": "heading",
+              "text": "8K textures that looked like 64x64"
+            },
+            {
+              "type": "text",
+              "text": "On my slide: the textures were 8K and still looked like 64x64. The topology was clean, and that did not fix the problem."
+            }
+          ]
+        },
+        {
+          "id": "foliage",
+          "title": "Foliage",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Vegetation is scarce in a desert, so I chose each plant on purpose: resilient species that fit the climate and also help the composition and framing of the arena without cluttering it."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/foliage-overview.webp",
+              "alt": "Foliage assets on a light background: a spiky green and brown plant seen from above, a curved clump of thin grass, four single blade meshes and two tileable stem textures, one green and one dry beige.",
+              "caption": "The foliage set: spiky plant, dune grass clump, blade meshes and the tileable stem texture in a green and a dry variant."
+            },
+            {
+              "type": "heading",
+              "text": "Spiky plant"
+            },
+            {
+              "type": "text",
+              "text": "A round plant with long, stiff blades, shown from above."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/foliage-yucca-bush.webp",
+              "alt": "Two top-down views of a round spiky plant with green blades and brown tips on a dark background.",
+              "caption": "The spiky plant, seen from above."
+            },
+            {
+              "type": "heading",
+              "text": "Dune grass"
+            },
+            {
+              "type": "text",
+              "text": "Swallenia alexandrae is a dune grass found in only one place on earth. Its sharp, dangerous look matched what I wanted for these deserts. The tileable stem texture comes in a green and a dry version."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/foliage-dune-grass-reference.webp",
+              "alt": "A collage of reference photos of tall dune grass growing out of pale sand under blue sky and at sunset.",
+              "caption": "Reference photos for the dune grass."
+            },
+            {
+              "type": "text",
+              "text": "I did not know how to get volume out of flat planes, so I modeled every leaf and stem as geometry. Because the plant is small and detailed, it looks noisy from further away."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/foliage-modeled-grass-stems.webp",
+              "alt": "A clump of modeled grass with green and dry stems, next to four blade meshes and the tileable stem texture.",
+              "caption": "Grass with every leaf and stem modeled."
+            },
+            {
+              "type": "link",
+              "label": "Last Breath - Foliage on ArtStation",
+              "url": "https://www.artstation.com/artwork/8B2JB6",
+              "note": "Full foliage write-up. Software listed there: Blender, Substance 3D Designer and Unity."
+            }
+          ]
+        },
+        {
+          "id": "materials",
+          "title": "Desert materials",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I made the arena materials in Substance Designer: sand, sandstone, rocks, cracked ground and bones. They are also on ArtStation as a separate project."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/materials-in-game-spheres.webp",
+              "alt": "Six material spheres in a row over a red desert scene: three pale ones, one cracked dry earth, one rippled sand and one smooth orange sand. A grey character figure stands behind them.",
+              "caption": "The material set shown over an in-engine desert scene."
+            },
+            {
+              "type": "heading",
+              "text": "Cracked ground"
+            },
+            {
+              "type": "text",
+              "text": "I used my own reference photos from a local quarry. The dry, cracked ground suited Last Breath, which takes place in sand dunes."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/materials-cracked-ground.webp",
+              "alt": "A sphere with a cracked dry earth material next to four close-up reference photos of cracked ground.",
+              "caption": "Cracked ground material beside the quarry reference photos."
+            },
+            {
+              "type": "heading",
+              "text": "Sand"
+            },
+            {
+              "type": "text",
+              "text": "A large desert is hard to keep visually interesting. I aimed for a fluffy, voluminous look so the sand reads as strongly 3D."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/materials-dune-sand.webp",
+              "alt": "Two spheres with sand materials: one with deep wind ripples, one smoother and orange.",
+              "caption": "Rippled dune sand and smoother sand."
+            },
+            {
+              "type": "heading",
+              "text": "Bones"
+            },
+            {
+              "type": "text",
+              "text": "The bone material has several variations, used for skeletal props scattered around the environment."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/materials-bone-stone.webp",
+              "alt": "Three overlapping pale spheres with chalky, scratched surfaces in slightly different tones.",
+              "caption": "Bone material variations."
+            },
+            {
+              "type": "link",
+              "label": "Last Breath - Desert Materials on ArtStation",
+              "url": "https://www.artstation.com/artwork/x3lkJr",
+              "note": "Materials made in Substance 3D Designer and used in Unity."
+            }
+          ]
+        },
+        {
+          "id": "vfx",
+          "title": "VFX",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I made the visual effects in Unity with Shader Graph and the Particle System. For complex particles, Shader Graph worked much better for me than the Particle System alone. My conclusion on the slide is to combine them."
+            },
+            {
+              "type": "heading",
+              "text": "Examples"
+            },
+            {
+              "type": "gif",
+              "src": "content/projects/last-breath/vfx-desert-dust.gif",
+              "alt": "Looping clip of the desert arena floor with orange outlines drawn over it: a jagged line along the horizon and small rings on the ground.",
+              "caption": "Dust and pebbles on the arena floor, with orange outlines drawn over the clip."
+            },
+            {
+              "type": "gif",
+              "src": "content/projects/last-breath/vfx-preview-arc.gif",
+              "alt": "Looping clip on a black perspective grid: a pale crescent-shaped arc fades in and out.",
+              "caption": "Effect preview on a black grid: a pale crescent arc."
+            },
+            {
+              "type": "gif",
+              "src": "content/projects/last-breath/vfx-preview-grid.gif",
+              "alt": "Looping clip on a black perspective grid with a faint thin streak crossing it.",
+              "caption": "Effect preview on a black grid: a thin faint streak."
+            },
+            {
+              "type": "text",
+              "text": "VFX and Substance Designer are both on my list of what I learned in this project."
+            }
+          ]
+        },
+        {
+          "id": "ui",
+          "title": "UI and UX",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I designed the interface in Figma. My slide lists the main menu, pause menu, settings, credits and a controls screen, plus the in-fight health and stamina bars for the player and the boss."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/ui-ux-mock-bars-prompts.webp",
+              "alt": "UI mock-up sheet: a list of menus, two boss bars with names, a player health and stamina bar, PlayStation and keyboard prompt icons, a New Game button and a gamepad icon.",
+              "caption": "The UI mock-up from my presentation: menu list, boss and player bars, controller and keyboard prompts, button."
+            },
+            {
+              "type": "heading",
+              "text": "Health and stamina bars"
+            },
+            {
+              "type": "text",
+              "text": "Every bar is a red health bar with a thinner, pale stamina bar under it. The player's pair is small, in the top-left corner. The boss's pair is wide, at the bottom centre, with the boss's name above it. The bar ends have small ornamental caps."
+            },
+            {
+              "type": "text",
+              "text": "The mock-up shows the names \"Slith Goliath\" and \"Silt Goliath\". In the game the bar shows Gholm the Unchained Beast."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/ui-ingame-hud-boss-bar.webp",
+              "alt": "In-game screenshot: the player with a hooked weapon faces a large boss in a sandstorm, player bars top-left, boss bar with the name Gholm the Unchained Beast at the bottom, a sword on the ground.",
+              "caption": "The HUD in a fight: player bars top-left, boss bar and name at the bottom centre."
+            },
+            {
+              "type": "heading",
+              "text": "Prompts for controller and keyboard"
+            },
+            {
+              "type": "text",
+              "text": "The mock-up includes prompt icons for PlayStation buttons (triangle, circle, cross, L1, R1, right stick and R3) and for the keys Space and E. A small gamepad icon sits in the corner of the title screen."
+            },
+            {
+              "type": "heading",
+              "text": "Menus and screens"
+            },
+            {
+              "type": "text",
+              "text": "The title screen has New Game, Options, Credits and Quit Game over a dark, sandy background. The death screen shows a red YOU DIED over the fight with a Respawn button."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/ui-title-fight-death-screens.webp",
+              "alt": "Four screenshots: the Last Breath title screen with its menu, the boss leaping in a sandstorm, a close view of the boss with a spear and shield, and the YOU DIED screen with a Respawn button.",
+              "caption": "Title screen, two fight moments and the death screen as they appear in the build."
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "title": "Boss system",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The boss is built from data assets plus scripts, so parts can be reused. Moves are data, and a Unity Behaviour Graph decides which move to use. My estimate for setting up a new boss with this system is 30 minutes."
+            },
+            {
+              "type": "heading",
+              "text": "Moves as scriptable objects"
+            },
+            {
+              "type": "text",
+              "text": "Each attack is a Move Data scriptable object. Its fields include the move name, animation trigger and hitbox key; sounds with volume, pitch, max distance and clip; damage; movement values (speed during initiation, attack and recovery, acceleration, reach distance); rotation settings (tracking direction, knockback direction, rotation factor, rotate during initiation and during attack); and the interaction toggles Can Be Parried, Is Dodgeable and Is Interruptible."
+            },
+            {
+              "type": "text",
+              "text": "Moves are grouped into Move Data Lists, each with a range type (Melee for the Retreat list in the screenshot). A Moves List holds 12 of these lists, for example Gap Closure, Jump Attack, Retreat, Stomp, Spear Slash, left-hand and right-hand attacks and combo sets."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/boss-scriptable-objects.webp",
+              "alt": "Three Unity inspector screenshots linked by arrows: a Move Data asset for Gap Closure, a Move Data List for Retreat, and the Moves List with 12 entries.",
+              "caption": "From one move, to a list of moves for a range, to the boss's full move list."
+            },
+            {
+              "type": "heading",
+              "text": "Behaviour Graph"
+            },
+            {
+              "type": "text",
+              "text": "The decision flow is a Unity Behaviour Graph. On start it finds the target with the Player tag, then branches on whether the boss is in combat. It sets a distance (none, ranged, medium or melee), waits, and selects a move from the boss's moves based on that distance. Moves and attacks are triggered through custom events. I think the graph has more potential than I used."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/boss-behaviour-graph.webp",
+              "alt": "Unity Behaviour Graph: on start, find target with tag Player, branch on InCombat, try in order, set distance, switch on distance with waits, select move from BossMoves based on distance.",
+              "caption": "The boss's Behaviour Graph."
+            },
+            {
+              "type": "heading",
+              "text": "Boss combos"
+            },
+            {
+              "type": "text",
+              "text": "The boss's longer sequences are set up as combos. One is the three-hit combo: two big claw swings followed by a spear thrust. The boss models and animations are Kryštof Drahovzal's. The move data and the decision graph are my part."
+            }
+          ]
+        },
+        {
+          "id": "ai",
+          "title": "Boss AI research",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Before building the boss's behaviour, I played Where Winds Meet, one of the games that inspired Last Breath, and wrote down what its bosses do. I recorded it on a Miro board called Boss AI. This is my reading of someone else's game from the outside, not documentation, and some notes on the board are marked as guesses."
+            },
+            {
+              "type": "link",
+              "label": "Boss AI board on Miro",
+              "url": "https://miro.com/app/board/uXjVG765l3I=/?share_link_id=472398303026",
+              "note": "View-only. The board has three areas: entering and leaving the fight, the Where Winds Meet playtest notes, and the boss logic flowchart."
+            },
+            {
+              "type": "heading",
+              "text": "Starting and leaving the fight"
+            },
+            {
+              "type": "list",
+              "items": [
+                "The boss spawns, or a cutscene plays, the first time the player walks into the boss zone.",
+                "If the player leaves the area, the boss cannot follow past the border. A text countdown runs and the fight ends.",
+                "The boss waits at the border. When combat ends it returns to its hit position or starts patrolling."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "What I noticed in the boss's behaviour"
+            },
+            {
+              "type": "list",
+              "items": [
+                "Basic attacks do not knock the player over, I think. The player only plays a hit animation, pushed left, right or backwards depending on the direction of the attack.",
+                "The boss has two kinds of special attack, red and gold. The player can parry anything except gold attacks, and a parry interrupts only red ones. The boss has no gold attack in stage 1.",
+                "Parrying a basic attack does not change the boss's animation. It only spawns effects and plays a player animation, and the player sidesteps a little, which avoids clipping into the boss or its weapon.",
+                "The dodge slow-motion effect only happens when the player is inside a basic attack's damage area. I guessed this is a trigger set by an animation event.",
+                "The boss turns towards the player almost all the time, even during attacks, and sometimes moves towards the player mid-animation."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "What I wanted to do differently"
+            },
+            {
+              "type": "text",
+              "text": "In one test the boss used three red special attacks in a row. I deflected the first, and from its recovery stance it went straight into another, and then another. I wondered whether this was plain randomness. My conclusion was to cast moves from a pool filtered by a few conditions, such as distance. I also noted that attack recovery time should depend on the move, not on whether it is basic, red or gold."
+            },
+            {
+              "type": "text",
+              "text": "I also saw the boss often use close-range attacks while the player was far away, which cannot hit. I was not sure that was a problem. My plan was to start with the easy version that allows any attack, playtest it, and exclude moves that cannot reach only if it felt bad."
+            },
+            {
+              "type": "heading",
+              "text": "The flowchart"
+            },
+            {
+              "type": "text",
+              "text": "The board ends with a flowchart for the boss controller. The encounter starts with a cutscene and then calls phase 1. If the player dies, phase 1 is called again. In phase 1 the boss checks whether the player is in range. If yes, it attacks. If not, it checks whether it is far away: if so it chooses a closer distance, otherwise it follows the player with the NavMesh. The controller handles rotation towards the target. A hand-drawn note crosses out a plain \"Random\" box and replaces it with a custom action selector: pick moves based on distance, then select one randomly."
+            },
+            {
+              "type": "text",
+              "text": "The Behaviour Graph in the boss system also selects a move based on distance."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/ai-miro-board-overview.webp",
+              "alt": "Overview of the Miro board Boss AI: yellow sticky notes on the left and in the middle, a flowchart on the right.",
+              "caption": "The whole board at a glance: entering and leaving notes on the left, the Where Winds Meet playtest in the middle, the flowchart on the right. The text is too small to read here, so please use the link above."
+            }
+          ]
+        },
+        {
+          "id": "cutscenes",
+          "title": "Cutscenes",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I made the cutscenes in Unity Timeline, played in real time in the engine. I used an asset-store extension that adds support for Cinemachine and other tools."
+            },
+            {
+              "type": "text",
+              "text": "Before building them I did a lot of research: reference shots with notes next to them about the camera moves."
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/cutscene-research.webp",
+              "alt": "A slide of dark panels, each with a reference still on the left and small text notes on the right, and a link below.",
+              "caption": "Reference shots and camera notes."
+            },
+            {
+              "type": "link",
+              "label": "Link from my cutscene research slide",
+              "url": "https://youtu.be/BKJQc2Ffaio?t=1387"
+            },
+            {
+              "type": "image",
+              "src": "content/projects/last-breath/cutscene-timeline.webp",
+              "alt": "Unity Timeline window for a cutscene named Introduction_Cutscene, with camera, VFX, post-processing and audio groups, animation and signal tracks, and a Cinemachine Shot clip in the inspector on the right.",
+              "caption": "A cutscene in Unity Timeline."
+            },
+            {
+              "type": "text",
+              "text": "The final cutscene is still missing from the pre-alpha build."
+            }
+          ]
+        },
+        {
+          "id": "code",
+          "title": "Coding",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "I did the coding, implementation and technical design for the boss and the game systems. The main piece is the boss system, described in the Boss system section. Beyond the boss there are many more scripts in the project."
+            }
+          ]
+        },
+        {
+          "id": "playtest",
+          "title": "Playtesting and polish",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Playtesting here means two things: playing the reference game Where Winds Meet to study its bosses, and playtests of Last Breath, which gave good feedback on the roll animation."
+            },
+            {
+              "type": "heading",
+              "text": "Playtest findings from the reference game"
+            },
+            {
+              "type": "text",
+              "text": "Two notes from my Where Winds Meet playtest shaped my plan for the boss: move choice should not be fully random, and recovery time should belong to each move, not to a move category. The board is covered in the Boss AI research section."
+            },
+            {
+              "type": "heading",
+              "text": "Known issues"
+            },
+            {
+              "type": "text",
+              "text": "From my pre-alpha checklist:"
+            },
+            {
+              "type": "list",
+              "items": [
+                "Boss hitboxes sometimes do not hit (rare)",
+                "The player can get stuck after pressing parry mid-attack while being hit by the boss (rare)",
+                "Parry sometimes works without parrying after a respawn (rare)",
+                "The three-hit combo (two big claws and a spear) sometimes clips (rare)",
+                "The player's knockback has a delay",
+                "Parry has an input delay when pressed after an attack, a roll or knockback"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ufo-redacted",
+      "title": "UFO:Redacted",
+      "itch": "https://vedasir.itch.io/uforedacted",
+      "blocks": []
+    },
+    {
+      "slug": "project-3",
+      "title": "Unannounced project",
+      "status": "In development",
+      "tagline": "Coming to Steam in 2027."
+    }
   ]
 }
