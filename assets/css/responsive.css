@@ -1,0 +1,89 @@
+/*
+  Fluid layout for screens narrower than 1024px.
+  >= 1024px the 1:1 Figma canvas is used (scaled to the viewport width by app.js).
+  There is no Figma frame for small screens, so this reflows the SAME elements, fonts, colours and
+  images into a single column; nothing new is added. Keep the breakpoint in sync with COMPACT in app.js.
+  Still no transitions or animations.
+*/
+@media (max-width: 1023px) {
+  :root { --title: clamp(40px, 12.5vw, 96px); --pad: clamp(16px, 5vw, 48px); }
+
+  #stage { width: 100%; zoom: 1 !important; }
+
+  #portfolio, #wiki { min-height: 100vh; }
+  .page {
+    width: 100%; height: auto !important; min-height: 100vh;
+    display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start;
+    gap: 24px 16px; padding: var(--pad) var(--pad) calc(var(--pad) * 1.5);
+    background-size: cover; background-position: center top;
+  }
+  .page > * { position: static !important; }
+
+  /* shared pieces */
+  .nav-btn { height: 56px; width: auto !important; padding: 0 20px; margin-right: auto; }
+  .t-eyebrow { font-size: clamp(13px, 3.4vw, 24px); line-height: 1.5; letter-spacing: 0.15em; white-space: normal; width: 100% !important; flex: 0 0 100%; }
+
+  /* big title: same two lines as the design, sized from the viewport */
+  .title-portfolio, .title-wiki { flex: 0 0 100%; width: 100% !important; height: auto !important; display: flex; flex-direction: column; align-items: center; }
+  .title-portfolio .line, .title-wiki .line { display: flex; align-items: center; justify-content: center; gap: 0.2em; font-size: var(--title); }
+  .title-portfolio .t-display, .title-wiki .t-display { position: static; width: auto; font-size: var(--title); line-height: 1.5; }
+  .title-portfolio .word, .title-wiki .word { position: static; height: calc(var(--title) * 0.75); width: auto; }
+
+  .intro-portfolio, .intro-wiki { flex: 0 0 100%; width: 100% !important; max-width: 540px; margin: 0 auto; }
+
+  /* portfolio */
+  .contacts { width: auto !important; align-items: flex-end; gap: 10px; }
+  .subtitle { text-align: center; }
+  .projects { flex: 0 0 100%; width: 100%; gap: 20px; }
+  .project img { width: 100%; height: auto; aspect-ratio: 1751 / 307; }
+
+  /* wiki index */
+  .supporter { width: auto !important; align-self: center; }
+  .contribute-btn { width: auto !important; height: 48px; padding: 0 20px; }
+  .eyebrow-wiki { margin-top: 24px; }
+
+  .cards {
+    flex: 0 0 100%; width: 100% !important; height: auto !important;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: 40px 24px; padding: 8px 0 0 24px; /* left padding: the author avatar overhangs the card by 18px */
+  }
+  .card { position: relative !important; left: auto !important; top: auto !important; width: 100%; height: auto; aspect-ratio: 1; }
+  .card.placeholder { display: none; } /* the empty design slots only make sense on the wide grid */
+  .card .card-title { width: calc(100% - 56px); }
+  .card .avatar { top: auto !important; bottom: -24px; } /* design: avatars overhang the card bottom by 24px */
+
+  /* panels (article + contribute) replace the wiki content instead of floating over it */
+  .has-panel > *:not(.article) { display: none !important; }
+  .has-panel > .article[hidden] { display: none !important; }
+  .page.has-panel { padding: 0; }
+  .article {
+    position: relative !important; left: auto !important; top: auto !important;
+    flex: 0 0 100%; width: 100% !important; min-height: 100vh;
+    display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 12px 16px;
+    padding-bottom: 32px;
+  }
+  .article .cover { position: static; width: 100%; height: auto; aspect-ratio: 1751 / 411; flex: 0 0 100%; }
+
+  .close-btn { position: absolute !important; left: 0; top: 0; width: auto !important; height: 56px !important; padding: 0 20px; gap: 10px; }
+  .close-btn .x { width: 22px; height: auto; }
+  .close-label { font-size: 24px; line-height: 1.35; }
+
+  .article .a-author, .article #a-author { position: static; margin-left: var(--pad); }
+  .article .avatar { position: static !important; }
+  .label-author, .label-contributors { position: static; }
+  .label-contributors { margin-left: var(--pad); }
+  #a-contributors { display: flex; gap: 8px; }
+
+  .a-title { position: static; flex: 0 0 100%; width: auto; padding: 0 var(--pad); font-size: clamp(32px, 9vw, 96px); line-height: 1.5; overflow-wrap: anywhere; }
+
+  .a-block .t-h2 { white-space: normal; }
+  .a-main { flex: 0 0 100%; width: 100%; margin: 0; padding: 0 var(--pad); }
+  .a-content { width: 100%; margin-left: 0; }
+  .a-content.is-placeholder { height: clamp(180px, 45vw, 528px); }
+  .a-content.is-placeholder .placeholder-label { top: 50%; transform: translateY(-50%); }
+
+  .sidebar { position: static !important; flex: 0 0 100%; width: 100%; padding: 32px var(--pad); display: flex; flex-direction: column; gap: 24px; }
+  .sidebar > * { position: static !important; }
+  .sb-toc li + li { margin-top: 16px; }
+  .sb-scroll { display: none; }
+}

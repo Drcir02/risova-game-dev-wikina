@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="assets/css/portfolio.css">
   <link rel="stylesheet" href="assets/css/wiki.css">
   <link rel="stylesheet" href="assets/css/article.css">
+  <link rel="stylesheet" href="assets/css/contribute.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 <body>
   <div id="stage">
@@ -33,10 +35,14 @@
       <p class="t-eyebrow subtitle">Technical artist • UX Designer • Level Designer</p>
 
       <h1 class="title-portfolio" aria-label="Richard game dev Janiš">
-        <span class="t-display w-richard" aria-hidden="true">Richard</span>
-        <img class="word word-game" src="assets/img/word-game.svg" alt="">
-        <img class="word word-dev" src="assets/img/word-dev.svg" alt="">
-        <span class="t-display w-janis" aria-hidden="true">Janiš</span>
+        <span class="line">
+          <span class="t-display w-richard" aria-hidden="true">Richard</span>
+          <img class="word word-game" src="assets/img/word-game.svg" alt="">
+        </span>
+        <span class="line">
+          <img class="word word-dev" src="assets/img/word-dev.svg" alt="">
+          <span class="t-display w-janis" aria-hidden="true">Janiš</span>
+        </span>
       </h1>
 
       <p class="t-p intro-portfolio">Welcome, this wiki serves the purpose of.. contribution is open under approval to prevent low effort summary on a topic, to prevent botting and keeping the quality of this wiki. Enjoy :)</p>
@@ -56,15 +62,19 @@
       </a>
 
       <a class="t-link supporter" href="#" data-todo="supporter-url">Become Supporter</a>
-      <button class="contribute t-ui" id="contribute" type="button">Contribute</button>
+      <a class="contribute-btn t-ui" id="to-contribute" href="#/contribute">Contribute</a>
 
       <p class="t-eyebrow eyebrow-wiki">Scholastika</p>
 
       <h1 class="title-wiki" aria-label="Risova game dev wikina">
-        <span class="t-display w-risova" aria-hidden="true">Risova</span>
-        <img class="word word-game" src="assets/img/word-game.svg" alt="">
-        <img class="word word-dev" src="assets/img/word-dev.svg" alt="">
-        <span class="t-display w-wikina" aria-hidden="true">wikina</span>
+        <span class="line">
+          <span class="t-display w-risova" aria-hidden="true">Risova</span>
+          <img class="word word-game" src="assets/img/word-game.svg" alt="">
+        </span>
+        <span class="line">
+          <img class="word word-dev" src="assets/img/word-dev.svg" alt="">
+          <span class="t-display w-wikina" aria-hidden="true">wikina</span>
+        </span>
       </h1>
 
       <div class="intro-wiki">
@@ -111,9 +121,14 @@
           <span class="sb-scroll"></span>
         </aside>
       </article>
+
+      <!-- Contribute panel (built by assets/js/contribute.js) -->
+      <article id="contribute" class="article contribute" hidden></article>
     </main>
 
   </div>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/contribute.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>

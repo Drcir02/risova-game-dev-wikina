@@ -3,8 +3,9 @@
 
 .supporter { position: absolute; left: 1452px; top: 64px; width: 166px; text-align: center; }
 
-.contribute {
+.contribute-btn {
   position: absolute; left: 1682px; top: 48px; width: 154px; height: 59px;
+  display: flex; align-items: center; justify-content: center;
   background: var(--black); color: var(--ink);
 }
 
