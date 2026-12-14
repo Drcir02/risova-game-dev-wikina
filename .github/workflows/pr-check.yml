@@ -6,8 +6,10 @@
 #  * trigger is plain pull_request (never the "_target" variant): no secrets, read-only token, fork PRs get nothing more
 #  * the checker code comes from the BASE commit ("trusted/"); the PR's files are checked out beside it as plain
 #    data ("pr/") and are only parsed, never run, installed, or imported
-#  * no ${{ }} expression of anything a contributor controls (title, body, branch name, file names) is used here;
-#    only commit SHAs, which are hex, reach the shell and they go through env
+#  * no ${{ }} expression of anything a contributor controls (title, body, branch name, file names) is used in a
+#    shell line; commit SHAs and the branch name reach the script only through env variables (quoted, never evaluated)
+#  * PRs from a branch editor/* of THIS repository (the site editor's Worker) may instead change only
+#    content/projects.json and content/projects/<slug>/<picture>; fork PRs always get the submission rules
 #  * no path filter: a required check that is skipped by a filter would never report and block the PR forever
 # The owner's own PRs touch other files and are expected to fail this check; the owner merges those through the
 # ruleset's bypass (or pushes directly). See setup/OWNER-CHECKLIST.md.
@@ -51,4 +53,6 @@ jobs:
       - name: Only one new submissions/<id>/ folder, valid JSON, valid images
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: node trusted/scripts/validate-submission.mjs --root pr --base "$BASE_SHA"
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: node trusted/scripts/validate-submission.mjs --root pr --base "$BASE_SHA" --head-ref "$HEAD_REF" --same-repo "$SAME_REPO"

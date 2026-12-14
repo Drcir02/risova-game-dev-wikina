@@ -40,6 +40,59 @@ export class LimiterCore {
     return { ok: true };
   }
 
+  /**
+   * Admin login throttle. Every attempt is counted BEFORE the password is checked (so parallel guesses cannot slip
+   * through), and given back with adminRelease() when the password was right. Keys: a:<ip hash>:<window> and ag:<window>.
+   * Returns { ok:true } or { ok:false, reason:'ip'|'global', retryAfter }.
+   */
+  adminAttempt({ ip, now, ipLimit, globalLimit, ipWindowSec }) {
+    this.store.purge(now);
+    const ms = ipWindowSec * 1000;
+    const w = Math.floor(now / ms);
+    const end = (w + 1) * ms;
+    const retryAfter = Math.max(1, Math.ceil((end - now) / 1000));
+    const ipKey = `a:${ip || 'none'}:${w}`;
+    const gKey = `ag:${w}`;
+    const ipRow = this.store.get(ipKey);
+    const gRow = this.store.get(gKey);
+    if (ipLimit > 0 && ipRow && ipRow.n >= ipLimit) return { ok: false, reason: 'ip', retryAfter };
+    if (globalLimit > 0 && gRow && gRow.n >= globalLimit) return { ok: false, reason: 'global', retryAfter };
+    this.store.put(ipKey, (ipRow ? ipRow.n : 0) + 1, end);
+    this.store.put(gKey, (gRow ? gRow.n : 0) + 1, end);
+    return { ok: true };
+  }
+
+  /** The password was right: that attempt does not count as a failure. */
+  adminRelease({ ip, now, ipWindowSec }) {
+    const ms = ipWindowSec * 1000;
+    const w = Math.floor(now / ms);
+    for (const k of [`a:${ip || 'none'}:${w}`, `ag:${w}`]) {
+      const row = this.store.get(k);
+      if (row && row.n > 0) this.store.put(k, row.n - 1, row.exp);
+    }
+    return { ok: true };
+  }
+
+  /** Editor pull requests per hour (key ap:<window>). Returns { ok:true } or { ok:false, retryAfter }. */
+  adminPrReserve({ now, ipLimit, ipWindowSec }) {
+    this.store.purge(now);
+    const ms = ipWindowSec * 1000;
+    const w = Math.floor(now / ms);
+    const end = (w + 1) * ms;
+    const key = `ap:${w}`;
+    const row = this.store.get(key);
+    if (ipLimit > 0 && row && row.n >= ipLimit) return { ok: false, retryAfter: Math.max(1, Math.ceil((end - now) / 1000)) };
+    this.store.put(key, (row ? row.n : 0) + 1, end);
+    return { ok: true };
+  }
+
+  adminPrRelease({ now, ipWindowSec }) {
+    const key = `ap:${Math.floor(now / (ipWindowSec * 1000))}`;
+    const row = this.store.get(key);
+    if (row && row.n > 0) this.store.put(key, row.n - 1, row.exp);
+    return { ok: true };
+  }
+
   /** Give a reservation back (the submission failed before a PR existed). */
   release({ ip, now, ipLimit, ipWindowSec }) {
     const dayKey = `d:${new Date(now).toISOString().slice(0, 10)}`;
@@ -89,7 +142,12 @@ export class Limiter {
       dailyLimit: Number(body.dailyLimit) || 0,
       ipLimit: Number(body.ipLimit) || 0,
       ipWindowSec: Math.max(60, Number(body.ipWindowSec) || 3600),
+      globalLimit: Number(body.globalLimit) || 0,
     };
+    if (body.op === 'adminAttempt') return Response.json(this.core.adminAttempt(args));
+    if (body.op === 'adminRelease') return Response.json(this.core.adminRelease(args));
+    if (body.op === 'adminPrReserve') return Response.json(this.core.adminPrReserve(args));
+    if (body.op === 'adminPrRelease') return Response.json(this.core.adminPrRelease(args));
     if (body.op === 'reserve') return Response.json(this.core.reserve(args));
     if (body.op === 'release') return Response.json(this.core.release(args));
     return Response.json({ ok: false }, { status: 400 });

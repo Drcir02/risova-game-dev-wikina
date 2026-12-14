@@ -91,7 +91,7 @@ test('helper server: serves exactly four files, loopback only, with a strict CSP
 
 // ---- workflows --------------------------------------------------------------------------
 
-const strip = (text) => text.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+const strip = (text) => text.split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).join('\n');
 
 test('pr-check.yml: pull_request only, no secrets, job paths-guard, trusted checker, no contributor text in expressions', () => {
   const y = strip(read('.github/workflows/pr-check.yml'));
@@ -104,10 +104,12 @@ test('pr-check.yml: pull_request only, no secrets, job paths-guard, trusted chec
   assert.match(y, /permissions:\n  contents: read/);
   assert.doesNotMatch(y, /^\s+(contents|pull-requests|issues|id-token|pages): write/m);
   assert.match(y, /path: trusted/);
-  assert.match(y, /node trusted\/scripts\/validate-submission\.mjs --root pr --base "\$BASE_SHA"/);
+  assert.match(y, /node trusted\/scripts\/validate-submission\.mjs --root pr --base "\$BASE_SHA" --head-ref "\$HEAD_REF" --same-repo "\$SAME_REPO"/);
   assert.match(y, /persist-credentials: false/);
   const expressions = [...y.matchAll(/\$\{\{\s*([^}]*?)\s*\}\}/g)].map((m) => m[1]);
-  const allowed = ['github.event.pull_request.number', 'github.event.pull_request.base.sha'];
+  // head ref and same-repo flag reach the script only as quoted env variables (the editor PR rule), never inside a run: line
+  const allowed = ['github.event.pull_request.number', 'github.event.pull_request.base.sha', 'github.event.pull_request.head.ref',
+    'github.event.pull_request.head.repo.full_name == github.repository'];
   for (const e of expressions) assert.ok(allowed.includes(e), `expression not allowed: ${e}`);
   const runLines = y.split('\n').filter((l) => /^\s+run:/.test(l));
   for (const l of runLines) assert.doesNotMatch(l, /\$\{\{/, 'no expression inside run:');

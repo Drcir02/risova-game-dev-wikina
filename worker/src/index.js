@@ -4,6 +4,7 @@
 //   OPTIONS                                      ->  CORS preflight (the site's own requests need none)
 //   GET /                                        ->  health text
 //   GET /votes, GET /votes?slug=, POST /vote     ->  anonymous article votes (see votes.js)
+//   /admin/login|state|blob|save                 ->  password-protected site editor API (see admin.js)
 //
 // Nothing is published here. The PR adds only submissions/<id>/submission.json and
 // submissions/<id>/images/<imgId>.<webp|jpg>; the owner merges (approve) or closes (reject), and a GitHub Action
@@ -11,7 +12,8 @@
 //
 // Variables (wrangler.toml [vars] or .dev.vars):  GITHUB_APP_ID, GITHUB_INSTALLATION_ID, GITHUB_REPO ("owner/name"),
 //   ALLOWED_ORIGIN, optional PAUSED, GITHUB_API_URL, GITHUB_BRANCH, DAILY_LIMIT, IP_LIMIT_PER_HOUR, MAX_OPEN_PRS.
-// Secrets (wrangler secret put):  GITHUB_APP_KEY (PKCS#8 PEM), optional TURNSTILE_SECRET.
+// Secrets (wrangler secret put):  GITHUB_APP_KEY (PKCS#8 PEM), optional TURNSTILE_SECRET,
+//   ADMIN_PASSWORD_HASH, ADMIN_PASSWORD_SALT, ADMIN_TOKEN_SECRET (admin API; all three or /admin/* answers 503 closed).
 //
 // Free plan budget: 10 ms CPU and 50 subrequests per request. Images are only sniffed (never decoded), base64 uses
 // Buffer (nodejs_compat), and a submission costs about 15 to 25 subrequests.
@@ -24,6 +26,7 @@ import { inspectImage } from '../../scripts/lib/images.mjs';
 import { ConfigError, GitHubError, apiBase, installationToken, githubClient } from './github.js';
 
 import { isVotesPath, handleVotes } from './votes.js';
+import { isAdminPath, handleAdmin } from './admin.js';
 
 export { Limiter } from './limiter.js';
 export { Votes } from './votes.js';
@@ -74,8 +77,11 @@ async function route(request, env, ctx) {
     if (!originAllowed(request, env)) throw new ApiError(403, 'invalid', MSG.origin);
     return new Response(null, {
       status: 204,
-      headers: { ...cors(request, env), 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' },
+      headers: { ...cors(request, env), ...(isAdminPath(path) ? { 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization' } : { 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }), 'Access-Control-Max-Age': '86400' },
     });
+  }
+  if (isAdminPath(path)) {
+    return handleAdmin(request, env, path, { ApiError, reply, originAllowed, truthy, num, sha256Hex, readConfig });
   }
   if (isVotesPath(path) && ['GET', 'HEAD', 'POST'].includes(request.method)) {
     return handleVotes(request, env, path, { ApiError, reply, originAllowed, truthy, num, sha256Hex });

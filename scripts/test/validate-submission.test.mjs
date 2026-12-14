@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validateChanges, parseChanges } from '../validate-submission.mjs';
+import { validateChanges, parseChanges, validateEditorChanges, isEditorPr } from '../validate-submission.mjs';
 import { LIMITS } from '../lib/schema.mjs';
 import { mkTmp, cleanupTmp, makeMeta, makeWebp, makeJpeg, makePng, GIF, SVG, writeSubmission, defaultImages, UUID_A, UUID_B } from './helpers.mjs';
 
@@ -202,4 +202,72 @@ test('paths-guard CLI: end to end against a real git repository', (t) => {
   git(root, 'checkout', '-q', 'submission/late');
   r = cli();
   assert.equal(r.status, 0, r.stderr);
+});
+
+// ---- editor PRs (branch editor/*, same repository): content/projects.json and project pictures only ----------------
+
+test('paths-guard editor: only same-repo branches under editor/ use the editor rules', () => {
+  assert.equal(isEditorPr('editor/20260101T120000Z-ab12', true), true);
+  assert.equal(isEditorPr('editor/20260101T120000Z-ab12', false), false, 'a fork never qualifies');
+  for (const ref of ['submission/x', 'editors/x', 'editor', 'editor/', 'xeditor/a', 'editor/../x', '', undefined, 'main']) assert.equal(isEditorPr(ref, true), false, String(ref));
+});
+
+test('paths-guard editor: projects.json and project pictures pass, everything else fails', () => {
+  const root = mkTmp('editor');
+  fs.mkdirSync(path.join(root, 'content', 'projects', 'demo'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'content', 'projects.json'), '{"projects":[]}\n');
+  for (const f of ['hero.webp', 'a.jpg', 'b.png', 'c.gif']) fs.writeFileSync(path.join(root, 'content', 'projects', 'demo', f), 'x');
+  const ok = [
+    { status: 'M', path: 'content/projects.json' },
+    { status: 'A', path: 'content/projects/demo/hero.webp' }, { status: 'A', path: 'content/projects/demo/a.jpg' },
+    { status: 'A', path: 'content/projects/demo/b.png' }, { status: 'A', path: 'content/projects/demo/c.gif' },
+    { status: 'D', path: 'content/projects/demo/gone.webp' },
+  ];
+  assert.deepEqual(validateEditorChanges(ok, { root }).problems, []);
+  const fails = (extra) => validateEditorChanges([...ok, extra], { root }).problems.length > 0;
+  for (const p of ['index.html', 'content/articles.json', 'content/projects/demo/page.html', 'content/projects/demo/x.svg', 'content/projects/demo/x.webp.html',
+    'content/projects/demo/sub/x.webp', 'content/projects/Demo/x.webp', 'content/projects/x.webp', 'content/projects.json.bak', 'content/projects/../../index.html',
+    '.github/workflows/pr-check.yml', 'scripts/validate-submission.mjs', 'worker/src/admin.js', 'submissions/aaaaaaaaaaaaaaaa/submission.json',
+    'admin.html', 'content/other/x.webp', 'content/projects/demo/.hidden.webp']) assert.ok(fails({ status: 'A', path: p }), p);
+  for (const status of ['R100', 'C100', 'T']) assert.ok(fails({ status, path: 'content/projects/demo/c.gif' }), status);
+  assert.ok(validateEditorChanges([{ status: 'D', path: 'content/projects.json' }], { root }).problems.length > 0, 'projects.json cannot be deleted');
+  assert.ok(validateEditorChanges([], { root }).problems.length > 0);
+});
+
+test('paths-guard editor: projects.json must be JSON and at most 400 KB; a missing file is refused', () => {
+  const root = mkTmp('editor2');
+  fs.mkdirSync(path.join(root, 'content'), { recursive: true });
+  const chg = [{ status: 'M', path: 'content/projects.json' }];
+  fs.writeFileSync(path.join(root, 'content', 'projects.json'), 'not json');
+  assert.ok(validateEditorChanges(chg, { root }).problems.some((m) => /not valid JSON/.test(m)));
+  fs.writeFileSync(path.join(root, 'content', 'projects.json'), `{"x":"${'a'.repeat(401 * 1024)}"}`);
+  assert.ok(validateEditorChanges(chg, { root }).problems.some((m) => /400 KB/.test(m)));
+  fs.rmSync(path.join(root, 'content', 'projects.json'));
+  assert.ok(validateEditorChanges(chg, { root }).problems.some((m) => /missing/.test(m)));
+});
+
+test('paths-guard CLI: editor branch end to end, and the same change from a fork or another branch name is refused', (t) => {
+  if (spawnSync('git', ['--version']).status !== 0) return t.skip('git not available');
+  const root = mkTmp('gitedit');
+  git(root, 'init', '-q', '-b', 'main');
+  for (const [k, v] of [['user.email', 'test@example.invalid'], ['user.name', 'Test'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
+  fs.mkdirSync(path.join(root, 'content', 'projects', 'demo'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'content', 'projects.json'), '{"projects":[]}\n');
+  fs.writeFileSync(path.join(root, 'index.html'), '<html></html>');
+  git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'base');
+  git(root, 'checkout', '-q', '-b', 'editor/20260101T120000Z-ab12');
+  fs.writeFileSync(path.join(root, 'content', 'projects.json'), '{"projects":[{"slug":"demo"}]}\n');
+  fs.writeFileSync(path.join(root, 'content', 'projects', 'demo', 'hero.webp'), makeWebp());
+  git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'editor');
+  const cli = (ref, same) => spawnSync(process.execPath, [script, '--root', root, '--base', 'main', '--head-ref', ref, '--same-repo', same], { encoding: 'utf8' });
+  let r = cli('editor/20260101T120000Z-ab12', 'true');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Editor PR check passed/);
+  assert.equal(cli('editor/20260101T120000Z-ab12', 'false').status, 1, 'fork');
+  assert.equal(cli('feature/x', 'true').status, 1, 'other branch name');
+  fs.writeFileSync(path.join(root, 'index.html'), '<html>x</html>');
+  git(root, 'commit', '-q', '-am', 'touch the site');
+  r = cli('editor/20260101T120000Z-ab12', 'true');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /index\.html/);
 });

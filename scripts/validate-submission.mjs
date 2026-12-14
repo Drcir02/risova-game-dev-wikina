@@ -13,6 +13,8 @@
 //   - the images are exactly the ones declared: real WebP/JPEG by magic bytes, <=300 KB each, <=2.5 MB total,
 //     header dimensions within the limits, no EXIF/XMP/IPTC metadata
 //   - no symlinks or other special files
+// Editor PRs (--head-ref editor/... and --same-repo true, both set by the workflow from the PR event): instead of the above,
+//   only content/projects.json and content/projects/<slug>/<picture>.(webp|jpg|png|gif) may change (added, edited or deleted).
 // The workflow runs this script from a checkout of the BASE branch (so a PR cannot weaken the check) against
 // the PR checkout (--root). Zero dependencies, Node 18+. Submission content is only parsed, never executed.
 
@@ -23,6 +25,10 @@ import { fileURLToPath } from 'node:url';
 import { validateSubmissionDir } from './lib/submission-dir.mjs';
 
 const PATH_RE = /^submissions\/([0-9a-f]{16})\/(submission\.json|images\/[a-z][a-z0-9]{0,11}\.(?:webp|jpg))$/;
+// Editor pull requests (branch prefix editor/, same repository): only content/projects.json and project pictures.
+const EDITOR_PATH_RE = /^content\/(?:projects\.json|projects\/[a-z0-9-]{1,40}\/[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(?:webp|jpg|png|gif))$/;
+const EDITOR_BRANCH_RE = /^editor\/[A-Za-z0-9._\/-]{1,100}$/;
+const EDITOR_MAX_JSON = 400 * 1024;
 const show = (s) => JSON.stringify(String(s).slice(0, 120)); // never echo raw paths
 
 /** Parse `git diff --name-status` output ("A<TAB>path" per line) into [{ status, path, extra }]. */
@@ -83,6 +89,50 @@ export function validateChanges(changes, { root, existsInBase }) {
   return { problems, id };
 }
 
+/** Does this pull request come from a branch the site editor may use? Needs the head ref and a same-repository head. */
+export function isEditorPr(headRef, sameRepo) {
+  return sameRepo === true && typeof headRef === 'string' && EDITOR_BRANCH_RE.test(headRef) && !headRef.includes('..');
+}
+
+/**
+ * Changes of an editor PR: any of A/M/D, but every path must be content/projects.json or
+ * content/projects/<slug>/<file>.(webp|jpg|png|gif) (no nested folders, no ..). Files that stay must be regular files;
+ * projects.json must be JSON of at most 400 KB. Returns { problems }.
+ */
+export function validateEditorChanges(changes, { root }) {
+  const problems = [];
+  const bad = (m) => problems.push(m);
+  if (changes.length === 0) bad('the PR changes no files');
+  const seen = new Set();
+  for (const c of changes) {
+    if (!['A', 'M', 'D'].includes(c.status) || c.extra) {
+      bad(`${show(c.path)}: change type ${show(c.status)} is not allowed (renames, copies and type changes are refused)`);
+      continue;
+    }
+    if (!EDITOR_PATH_RE.test(c.path) || c.path.includes('..')) {
+      bad(`${show(c.path)}: an editor PR may only change content/projects.json and content/projects/<slug>/<picture>.webp|jpg|png|gif`);
+      continue;
+    }
+    if (seen.has(c.path)) bad(`${show(c.path)}: listed twice`);
+    seen.add(c.path);
+    if (c.status === 'D') {
+      if (c.path === 'content/projects.json') bad('content/projects.json must not be deleted');
+      continue;
+    }
+    const file = path.join(root, ...c.path.split('/'));
+    let st;
+    try { st = fs.lstatSync(file); } catch { bad(`${show(c.path)}: is in the PR but missing from the checkout`); continue; }
+    if (!st.isFile()) { bad(`${show(c.path)}: must be a regular file (no symlinks)`); continue; }
+    if (c.path === 'content/projects.json') {
+      if (st.size > EDITOR_MAX_JSON) bad('content/projects.json is larger than 400 KB');
+      else {
+        try { JSON.parse(fs.readFileSync(file, 'utf8')); } catch { bad('content/projects.json is not valid JSON'); }
+      }
+    }
+  }
+  return { problems };
+}
+
 function git(root, args) {
   return execFileSync('git', ['-c', 'core.quotepath=off', ...args], {
     cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
@@ -103,6 +153,8 @@ function main() {
   const root = path.resolve(opt('--root') ?? '.');
   const base = opt('--base') ?? 'origin/main';
   const changesFile = opt('--changes-file');
+  const headRef = opt('--head-ref'); // the PR's head branch name, passed through an environment variable by the workflow
+  const sameRepo = opt('--same-repo') === 'true';
   if (base.startsWith('-')) {
     console.error('--base must be a commit or branch name');
     process.exit(2);
@@ -117,6 +169,17 @@ function main() {
   } catch (err) {
     console.error(`Could not list the changed files (is ${show(base)} fetched? the workflow uses fetch-depth: 0): ${String(err.message).split('\n')[0]}`);
     process.exit(2);
+  }
+
+  if (isEditorPr(headRef, sameRepo)) {
+    const r = validateEditorChanges(changes, { root });
+    if (r.problems.length) {
+      console.error(`Editor PR check FAILED (${r.problems.length} problem${r.problems.length === 1 ? '' : 's'}):`);
+      for (const p of r.problems) console.error(`  - ${p}`);
+      process.exit(1);
+    }
+    console.log(`Editor PR check passed (${changes.length} file${changes.length === 1 ? '' : 's'}).`);
+    return;
   }
 
   const existsInBase = (id) => {

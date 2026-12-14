@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--
+    Content-Security-Policy (meta). No inline script, style or handler anywhere on this page.
+    - connect-src: the Worker that holds the admin API (the same address as WIKI_CONFIG.endpoint).
+    - img-src blob: = pictures that are uploaded in this session but not published yet.
+    - frame-src: the live preview can play a YouTube video (privacy-enhanced domain, after a click).
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://wiki-submit.janisrisa.workers.dev; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project editor</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/wiki.css">
+  <link rel="stylesheet" href="assets/css/article.css">
+  <link rel="stylesheet" href="assets/css/project.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="ad-body">
+  <a class="ad-skip" href="#form-host">Skip to the editor</a>
+
+  <!-- ====== Sign in ====== -->
+  <main class="ad-login" id="view-login" aria-labelledby="login-h">
+    <form class="ad-login-box" id="login-form" novalidate>
+      <p class="ad-eyebrow">Private</p>
+      <h1 class="ad-h1" id="login-h" tabindex="-1">Project editor</h1>
+      <p class="ad-login-lead" id="login-lead">Sign in to edit the project pages.</p>
+      <div class="ad-field">
+        <label class="ad-label" for="pw">Password</label>
+        <input class="ad-in" id="pw" name="pw" type="password" autocomplete="current-password" required aria-describedby="login-msg">
+      </div>
+      <p class="ad-login-msg" id="login-msg" role="alert" hidden></p>
+      <button class="ad-btn is-primary is-big" id="login-btn" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <div class="ad-loading" id="view-loading" role="status" hidden>Loading the projects...</div>
+
+  <!-- ====== Editor ====== -->
+  <div class="ad-app" id="view-app" hidden>
+    <header class="ad-top" id="topbar">
+      <div class="ad-top-row">
+        <div class="ad-top-group">
+          <label class="ad-vh" for="project-select">Project</label>
+          <select class="ad-in ad-project-select" id="project-select"></select>
+        </div>
+        <div class="ad-top-group" role="group" aria-label="History">
+          <button type="button" class="ad-btn is-small" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)" aria-disabled="true">Undo</button>
+          <button type="button" class="ad-btn is-small" id="redo" aria-label="Redo" title="Redo (Ctrl+Y)" aria-disabled="true">Redo</button>
+        </div>
+        <div class="ad-top-group ad-modes" role="group" aria-label="View">
+          <button type="button" class="ad-seg" id="mode-edit" aria-pressed="true">Edit</button>
+          <button type="button" class="ad-seg" id="mode-split" aria-pressed="false">Side by side</button>
+          <button type="button" class="ad-seg" id="mode-preview" aria-pressed="false">Preview</button>
+        </div>
+        <p class="ad-status" id="status" role="status"><span class="ad-dot" id="status-dot" aria-hidden="true"></span><span id="status-text">No changes</span></p>
+        <button type="button" class="ad-btn is-small ad-problems-btn" id="problems-btn" aria-expanded="false" aria-controls="problems" hidden>0 things to fix</button>
+        <div class="ad-top-group ad-top-end">
+          <button type="button" class="ad-btn is-primary" id="publish" title="Publish (Ctrl+S)">Publish</button>
+          <button type="button" class="ad-btn is-small" id="logout">Log out</button>
+        </div>
+      </div>
+      <p class="ad-draft-note" id="draft-note"></p>
+    </header>
+
+    <div class="ad-banner" id="restore-bar" role="region" aria-label="Saved draft" hidden>
+      <p id="restore-text"></p>
+      <div class="ad-banner-actions">
+        <button type="button" class="ad-btn is-primary" id="restore-yes">Continue the draft</button>
+        <button type="button" class="ad-btn" id="restore-no">Discard it</button>
+      </div>
+    </div>
+
+    <div class="ad-banner is-error" id="notice" role="alert" hidden>
+      <p id="notice-text"></p>
+      <div class="ad-banner-actions"><button type="button" class="ad-btn is-small" id="notice-close">Dismiss</button></div>
+    </div>
+
+    <section class="ad-problems" id="problems" aria-labelledby="problems-h" hidden>
+      <h2 class="ad-h2" id="problems-h" tabindex="-1">Fix these before publishing</h2>
+      <ul id="problems-list"></ul>
+    </section>
+
+    <div class="ad-work" id="work" data-mode="edit">
+      <div class="ad-pane-edit" id="pane-edit">
+        <div id="form-host"></div>
+      </div>
+      <aside class="ad-pane-pv" id="pane-preview" aria-label="Live preview">
+        <div class="ad-pv-head">
+          <h2 class="ad-pv-title">Live preview</h2>
+          <p class="ad-pv-note" id="pv-note">The page as it will look. Pictures that are not published yet are shown too.</p>
+        </div>
+        <div class="ad-pv-scroll" id="pv-scroll"></div>
+      </aside>
+    </div>
+  </div>
+
+  <dialog class="ad-dialog" id="dlg" aria-labelledby="dlg-title">
+    <div id="dlg-body"></div>
+  </dialog>
+
+  <div class="ad-undo" id="undo-bar" role="status" hidden>
+    <span id="undo-text"></span>
+    <button type="button" class="ad-btn is-small" id="undo-btn">Undo</button>
+  </div>
+
+  <div class="ad-drop" id="drop-overlay" hidden aria-hidden="true">
+    <div class="ad-drop-box" id="drop-text">Drop pictures to add them</div>
+  </div>
+
+  <div class="ad-vh" id="live" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/blocks.js"></script>
+  <script src="assets/js/projects.js"></script>
+  <script src="assets/js/admin/util.js"></script>
+  <script src="assets/js/admin/images.js"></script>
+  <script src="assets/js/admin/api.js"></script>
+  <script src="assets/js/admin/store.js"></script>
+  <script src="assets/js/admin/upload.js"></script>
+  <script src="assets/js/admin/validate.js"></script>
+  <script src="assets/js/admin/preview.js"></script>
+  <script src="assets/js/admin/forms.js"></script>
+  <script src="assets/js/admin/app.js"></script>
+</body>
+</html>

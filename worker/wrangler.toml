@@ -51,5 +51,10 @@ SITE_URL = "https://drcir02.github.io/risova-game-dev-wikina"
 # VOTE_DAILY_CAP = "5000"
 # VOTE_VOTER_PER_HOUR = "60"
 # VOTE_MAX_ROWS = "200000"
+# Admin API (/admin/*, the hidden site editor). Secrets, set with wrangler secret put (see setup/OWNER-CHECKLIST.md): ADMIN_PASSWORD_HASH,
+# ADMIN_PASSWORD_SALT, ADMIN_TOKEN_SECRET. Without all three every /admin/* route answers 503 closed. It reuses the Limiter object (no new migration).
+# Optional tuning (defaults shown): failed logins per visitor and in total per 15 minutes.
+# ADMIN_LOGIN_PER_15MIN = "5"
+# ADMIN_LOGIN_GLOBAL_PER_15MIN = "30"
 # Testing only: send every GitHub call (including the token exchange) to a fake GitHub instead of api.github.com.
 # GITHUB_API_URL = "http://127.0.0.1:8126"

@@ -1,0 +1,220 @@
+/*
+  Project editor (admin.html). Same visual language as the site and the Contribute page: black bars with the orange
+  border, the grey panel, white fields, Poppins. Every class here starts with "ad-" so nothing leaks into the live
+  preview, which uses the site's own stylesheets inside #stage. There are deliberately NO transitions or animations.
+*/
+
+:root { --ad-error: #8f3a00; --ad-top: 120px; --ad-orange: var(--button-border); }
+
+[hidden] { display: none !important; }
+
+.ad-body {
+  background: #38393d; color: var(--ink); min-height: 100vh;
+  font: 400 16px/1.5 "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.01em;
+}
+.ad-vh {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.ad-skip { position: absolute; left: 8px; top: -100px; z-index: 100; padding: 10px 16px; background: #000; color: #fff; border: 3px solid var(--ad-orange); }
+.ad-skip:focus { top: 8px; }
+
+.ad-body :is(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #000;
+}
+
+/* ---------- buttons ---------- */
+.ad-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px;
+  background: #000; color: #fff; border: 3px solid var(--ad-orange);
+  font: 600 15px/1.2 "Poppins", sans-serif; letter-spacing: -0.01em; text-align: center; cursor: pointer; white-space: nowrap;
+}
+.ad-btn:hover { background: var(--ad-orange); color: #000; }
+.ad-btn.is-primary { background: var(--ad-orange); color: #000; border-color: #000; }
+.ad-btn.is-primary:hover { background: #000; color: #fff; border-color: var(--ad-orange); }
+.ad-btn.is-small { min-height: 34px; padding: 0 10px; border-width: 2px; font-size: 14px; }
+.ad-btn.is-big { min-height: 56px; padding: 0 32px; font-size: 18px; }
+.ad-btn.is-danger:hover { background: #fff; color: var(--ad-error); border-color: var(--ad-error); }
+.ad-btn[aria-disabled="true"], .ad-btn[aria-disabled="true"]:hover {
+  background: #595959; color: #fff; border-color: #bfbfbf; border-style: dashed; cursor: not-allowed;
+}
+.ad-link { display: inline; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; text-align: left; cursor: pointer; }
+@media (pointer: coarse) { .ad-btn.is-small { min-height: 44px; } .ad-grip { display: none; } }
+
+/* ---------- fields ---------- */
+.ad-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ad-label { font: 600 14px/1.3 "Poppins", sans-serif; }
+.ad-opt { font-weight: 400; color: #2b2b2b; }
+.ad-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ad-count { font: 400 12px/1.2 "Poppins", sans-serif; color: #2b2b2b; white-space: nowrap; }
+.ad-count.is-near { font-weight: 600; }
+.ad-count.is-over { font-weight: 600; color: var(--ad-error); text-decoration: underline; }
+.ad-in {
+  width: 100%; min-width: 0; background: #fff; color: #000; border: 2px solid #000; border-radius: 0;
+  padding: 9px 11px; font: 400 16px/1.4 "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.01em;
+}
+.ad-in::placeholder { color: #595959; opacity: 1; }
+.ad-in[aria-invalid="true"], .ad-slot.is-invalid { border-color: var(--ad-error); box-shadow: inset 0 0 0 2px var(--ad-error); }
+.ad-in:disabled { background: #ececec; }
+.ad-grow { display: grid; font: 400 16px/1.4 "Passenger Sans", "Poppins", sans-serif; letter-spacing: 0.01em; }
+.ad-grow::after {
+  content: attr(data-value) " "; grid-area: 1 / 1; visibility: hidden; white-space: pre-wrap; overflow-wrap: anywhere;
+  padding: 9px 11px; border: 2px solid transparent;
+}
+.ad-grow > textarea { grid-area: 1 / 1; resize: none; overflow: hidden; font: inherit; letter-spacing: inherit; min-height: 0; }
+.ad-hint { font: 400 13px/1.4 "Passenger Sans", "Poppins", sans-serif; color: #2b2b2b; }
+.ad-errs:empty { display: none; }
+.ad-err { background: #fff; color: var(--ad-error); border-left: 6px solid var(--ad-error); padding: 4px 10px; font: 600 13px/1.4 "Poppins", sans-serif; }
+.ad-chk { width: 24px; height: 24px; accent-color: #000; flex: none; }
+.ad-check-row { display: flex; align-items: center; gap: 10px; }
+.ad-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px 16px; align-items: start; }
+
+/* ---------- sign in ---------- */
+.ad-login { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #929195 url("../img/bg-wiki.webp") top center / max(100%, 1200px) auto no-repeat; }
+.ad-login-box { width: min(100%, 440px); background: #d9d9d9; color: #000; border: 4px solid #000; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.ad-eyebrow { font: 300 14px/1.3 "Poppins", sans-serif; letter-spacing: 0.2em; text-transform: uppercase; }
+.ad-h1 { font: 600 clamp(1.7rem, 4vw, 2.4rem)/1.2 "Poppins", sans-serif; letter-spacing: -0.02em; outline: none; }
+.ad-login-msg { background: #fff; color: var(--ad-error); border-left: 6px solid var(--ad-error); padding: 8px 12px; font: 600 14px/1.4 "Poppins", sans-serif; }
+.ad-loading { padding: 80px 24px; text-align: center; font: 600 20px/1.4 "Poppins", sans-serif; }
+
+/* ---------- top bar ---------- */
+.ad-top { position: sticky; top: 0; z-index: 30; background: #000; color: #fff; border-bottom: 4px solid var(--ad-orange); padding: 8px 12px 6px; }
+.ad-top-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.ad-top-group { display: flex; align-items: center; gap: 6px; }
+.ad-top-end { margin-left: auto; }
+.ad-project-select { min-width: 220px; max-width: 320px; font-weight: 600; }
+.ad-modes { gap: 4px; }
+.ad-seg { min-height: 36px; padding: 0 14px; font: 600 14px/1 "Poppins", sans-serif; color: #fff; border: 2px solid transparent; cursor: pointer; }
+.ad-seg:hover { border-color: var(--ad-orange); }
+.ad-seg[aria-pressed="true"] { background: var(--ad-orange); color: #000; }
+.ad-status { display: inline-flex; align-items: center; gap: 8px; font: 400 14px/1.3 "Poppins", sans-serif; }
+.ad-dot { width: 10px; height: 10px; background: #8bd18b; border: 1px solid #fff; }
+.ad-dot.is-dirty { background: var(--ad-orange); }
+.ad-draft-note { font: 400 12px/1.3 "Poppins", sans-serif; color: #d6d6d6; min-height: 16px; padding-top: 2px; }
+.ad-problems-btn { border-color: #fff; }
+
+/* ---------- banners, problems ---------- */
+.ad-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px;
+  background: #000; color: #fff; border: 4px solid var(--ad-orange); padding: 12px 16px; margin: 12px;
+}
+.ad-banner.is-error { background: #fff; color: #000; border-color: var(--ad-error); }
+.ad-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-problems { background: #fff; color: #000; border: 4px solid var(--ad-error); padding: 14px 18px; margin: 12px; }
+.ad-problems ul { margin: 8px 0 0 1.2em; display: grid; gap: 6px; }
+
+/* ---------- workspace ---------- */
+.ad-work { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px; }
+.ad-work[data-mode="edit"] .ad-pane-preview, .ad-work[data-mode="edit"] .ad-pane-pv { display: none; }
+.ad-work[data-mode="preview"] .ad-pane-edit { display: none; }
+.ad-work[data-mode="split"] { grid-template-columns: minmax(440px, 520px) minmax(0, 1fr); }
+.ad-pane-edit { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.ad-pane-pv { position: sticky; top: calc(var(--ad-top) + 12px); height: calc(100vh - var(--ad-top) - 24px); min-width: 0; display: flex; flex-direction: column; background: #000; border: 4px solid var(--ad-orange); }
+.ad-pv-head { padding: 6px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; color: #fff; }
+.ad-pv-title { font: 600 15px/1.3 "Poppins", sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
+.ad-pv-note { font: 400 12px/1.3 "Poppins", sans-serif; color: #d6d6d6; }
+.ad-pv-scroll { flex: 1; min-height: 0; overflow: auto; background: #38393d; overscroll-behavior: contain; }
+.ad-pv-error { padding: 24px; color: #fff; }
+/* shim-only blocks (the page engine draws its own) */
+.ad-shim .pj-timeline { list-style: none; display: grid; gap: 12px; }
+.ad-shim .pj-timeline-item { display: grid; gap: 2px; padding-left: 14px; border-left: 4px solid var(--button-border); }
+.ad-shim .pj-callout { display: grid; gap: 4px; padding: 16px 20px; background: #fff; border-left: 8px solid var(--button-border); }
+
+/* ---------- cards ---------- */
+.ad-card { background: #d9d9d9; color: #000; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ad-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ad-h2 { font: 600 20px/1.3 "Poppins", sans-serif; letter-spacing: -0.01em; outline: none; }
+.ad-empty { color: #fff; padding: 24px; }
+
+.ad-rows { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ad-rowlist { list-style: none; display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.ad-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; background: #ececec; border: 2px solid #000; padding: 8px; }
+.ad-row-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; min-width: 0; }
+.ad-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.ad-chips-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #fff; border: 2px solid #000; padding: 4px; }
+.ad-chips { list-style: none; display: contents; }
+.ad-chip { display: inline-flex; align-items: center; gap: 4px; background: #000; color: #fff; padding: 2px 4px 2px 10px; font: 600 14px/1.4 "Poppins", sans-serif; }
+.ad-chip-x { width: 28px; height: 28px; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.ad-chip-x:hover { background: var(--ad-orange); color: #000; }
+.ad-chip-in { flex: 1; min-width: 150px; border: 0; padding: 6px 8px; }
+
+/* ---------- pictures ---------- */
+.ad-slotbox { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ad-slot { background: #ececec; border: 2px dashed #000; padding: 10px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ad-slot.is-over { background: #fff; border-style: solid; outline: 3px solid var(--ad-orange); }
+.ad-slot.is-busy .ad-slot-img { opacity: 0.5; }
+.ad-slot-view { width: 100%; }
+.ad-slot-img { display: block; max-width: 100%; max-height: 240px; background: var(--media); object-fit: contain; }
+.ad-slot.is-wide .ad-slot-img { width: 100%; aspect-ratio: 1751 / 411; object-fit: cover; max-height: none; }
+.ad-slot.is-small .ad-slot-img { max-height: 140px; }
+.ad-slot-img.is-broken { visibility: hidden; min-height: 40px; }
+.ad-slot-empty { font: 400 14px/1.4 "Passenger Sans", "Poppins", sans-serif; padding: 6px 0; }
+.ad-slot-meta { font: 400 13px/1.3 "Poppins", sans-serif; color: #2b2b2b; overflow-wrap: anywhere; }
+.ad-slot-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-slot-err { background: #fff; color: var(--ad-error); border-left: 6px solid var(--ad-error); padding: 4px 10px; font: 600 13px/1.4 "Poppins", sans-serif; width: 100%; }
+.ad-slot-busy { font: 600 13px/1.3 "Poppins", sans-serif; }
+.ad-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); pointer-events: none; }
+
+/* ---------- sections and blocks ---------- */
+.ad-sections, .ad-blocks, .ad-gallery-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.ad-sec { background: #ececec; border: 2px solid #000; min-width: 0; }
+.ad-sec-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #000; color: #fff; padding: 6px 8px; }
+.ad-sec-n { flex: none; display: grid; place-items: center; width: 30px; height: 30px; background: var(--ad-orange); color: #000; font: 600 15px/1 "Poppins", sans-serif; }
+.ad-sec-title { flex: 1; min-width: 160px; font: 600 18px/1.3 "Poppins", sans-serif; }
+.ad-sec-meta { font: 400 13px/1 "Poppins", sans-serif; color: #d6d6d6; }
+.ad-sec-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.ad-sec > .ad-errs { padding: 6px 8px 0; }
+.ad-grip {
+  flex: none; width: 28px; height: 34px; cursor: grab; user-select: none;
+  background: radial-gradient(circle, #fff 2px, transparent 2.6px) 4px 3px / 10px 10px;
+}
+.ad-blk { background: #fff; border: 2px solid #000; min-width: 0; }
+.ad-blk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; background: #2b2b2b; color: #fff; padding: 4px 8px; }
+.ad-blk-kind { font: 600 13px/1.2 "Poppins", sans-serif; text-transform: uppercase; letter-spacing: 0.04em; background: var(--ad-orange); color: #000; padding: 2px 8px; }
+.ad-blk-sum { flex: 1; min-width: 80px; font: 400 13px/1.3 "Poppins", sans-serif; color: #d6d6d6; overflow-wrap: anywhere; }
+.ad-blk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.ad-move-to { width: 118px; min-height: 34px; padding: 3px 6px; font-size: 13px; border-width: 2px; }
+.ad-blk-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ad-gitem { border: 2px solid #000; background: #ececec; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.ad-gitem-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ad-gitem-n { margin-right: auto; font: 600 14px/1.2 "Poppins", sans-serif; }
+.ad-addrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ad-sec-body > .ad-addrow, .ad-blk > .ad-addrow { padding: 0; }
+.ad-blk > .ad-addrow { padding: 8px 12px 12px; border-top: 2px dashed #000; }
+.ad-empty-blocks { font: 400 14px/1.4 "Poppins", sans-serif; color: #2b2b2b; padding: 6px 0; }
+.is-dragging { opacity: 0.55; }
+.is-drop-before { box-shadow: 0 -8px 0 0 var(--ad-orange); }
+.is-drop-after { box-shadow: 0 8px 0 0 var(--ad-orange); }
+.is-drop-into { outline: 4px dashed var(--ad-orange); outline-offset: 2px; }
+
+/* ---------- dialog, toast, drop overlay ---------- */
+.ad-dialog { margin: auto; width: min(92vw, 560px); background: #d9d9d9; color: #000; border: 4px solid #000; padding: 22px; }
+.ad-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+#dlg-body { display: flex; flex-direction: column; gap: 12px; }
+.ad-dlg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.ad-sumlist { margin-left: 1.2em; display: grid; gap: 4px; }
+.ad-unused-box { background: #fff; border: 2px solid #000; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.ad-details summary { cursor: pointer; font: 600 14px/1.4 "Poppins", sans-serif; }
+.ad-unused { margin: 6px 0 0 1.2em; max-height: 160px; overflow: auto; font: 400 13px/1.5 "Poppins", sans-serif; overflow-wrap: anywhere; }
+.ad-dialog progress { width: 100%; height: 22px; appearance: none; -webkit-appearance: none; border: 2px solid #000; background: #fff; }
+.ad-dialog progress::-webkit-progress-bar { background: #fff; }
+.ad-dialog progress::-webkit-progress-value { background: var(--ad-orange); }
+.ad-dialog progress::-moz-progress-bar { background: var(--ad-orange); }
+.ad-undo {
+  position: fixed; left: 16px; bottom: 16px; z-index: 50; display: flex; align-items: center; gap: 12px;
+  background: #000; color: #fff; border: 3px solid var(--ad-orange); padding: 8px 8px 8px 14px; font: 400 15px/1.3 "Poppins", sans-serif;
+}
+.ad-drop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; pointer-events: none; background: rgba(0, 0, 0, 0.55); }
+.ad-drop-box { border: 4px dashed #fff; background: rgba(0, 0, 0, 0.82); color: #fff; padding: 28px 44px; text-align: center; font: 600 clamp(18px, 2.6vw, 30px)/1.3 "Poppins", sans-serif; max-width: 80vw; }
+
+@media (max-width: 760px) {
+  .ad-work { padding: 8px; }
+  .ad-project-select { min-width: 0; width: 100%; max-width: none; }
+  .ad-top-end { margin-left: 0; }
+  .ad-row { grid-template-columns: minmax(0, 1fr); }
+  .ad-undo { left: 8px; right: 8px; bottom: 8px; justify-content: space-between; }
+}
+
+/* anchors and focus jumps land below the sticky bar */
+.ad-sec, .ad-blk, .ad-card, [data-f], .ad-problems { scroll-margin-top: calc(var(--ad-top) + 16px); }

@@ -73,23 +73,41 @@ A project can be a full write-up. Besides `title` and `itch`, an entry in `conte
 ```json
 { "slug": "last-breath", "title": "Last Breath", "tagline": "...", "status": "In development",
   "itch": "https://...", "hero": "content/projects/last-breath/hero.webp",
+  "facts": [{ "label": "Team", "value": "6 people" }, { "label": "Engine", "value": "Unity" }],
+  "tools": ["Unity", "Blender"],
   "links": [{ "label": "ArtStation", "url": "https://..." }],
-  "sections": [{ "id": "level-design", "title": "Level design", "blocks": [ { "type": "text", "text": "..." } ] }] }
+  "sections": [{ "id": "level-design", "title": "Level design", "tools": ["Unity"],
+                 "blocks": [ { "type": "text", "text": "..." } ] }] }
 ```
 
-* `tagline`, `status`, `hero`, `links` and `sections` are all optional; whatever is missing is not shown. `links` and
-  the itch link are https only (no credentials) and open in a new tab. `hero` is an image path.
+* `tagline`, `status`, `hero`, `facts`, `tools`, `links` and `sections` are all optional; whatever is missing is not shown.
+  `links` and the itch link are https only (no credentials) and open in a new tab.
+* `facts`: up to 8 `{label, value}` (label <= 30 chars, value <= 160), shown as a compact list under the tagline
+  (Team, Duration, Type, Engine, Role ...). `tools`: up to 12 strings (<= 30 chars each), shown as bordered chips labelled "Tools".
 * Every `sections[]` entry becomes a section with an anchored heading and an entry in the sticky **Overview** sidebar
-  (a compact block above the sections on narrow screens). `id` is lowercase letters, digits, hyphens; max 12 sections,
-  40 blocks per section. The old `blocks` array still works and is shown in its grey panel.
-* Block types in `sections[].blocks` (anything invalid is skipped silently):
+  (scrolls inside itself when tall; a compact block above the sections on narrow screens). `id` is lowercase letters,
+  digits, hyphens; max 20 sections, 40 blocks per section. `sections[].tools`: up to 8 strings shown as chips under the
+  section heading. The old `blocks` array still works and is shown in its grey panel.
+* Block types in `sections[].blocks` (invalid ones are dropped; `Wiki.projects.validate` lists why):
   `{type:"text", text}` (blank line = new paragraph, max 6000 chars), `{type:"heading", text}` (sub-heading),
-  `{type:"list", items:[..]}`, `{type:"image", src, alt, caption?}`, `{type:"gif", src, alt, caption?}`,
-  `{type:"gallery", images:[{src, alt, caption?}]}` (up to 6),
-  `{type:"video", provider:"youtube", id:"<11 chars>", title, poster?}` (nothing is loaded from YouTube until the
-  visitor clicks play; then `youtube-nocookie.com` is embedded) and `{type:"link", label, url, note?}` (https card).
-* Image paths (`src`, `poster`, `hero`) must be `content/projects/<slug>/<file>` ending `.webp`, `.jpg`, `.png` or
-  `.gif`, with no `..`. Put the files in that folder.
+  `{type:"list", items:[..]}`, `{type:"image", src, thumb?, alt, caption?}`, `{type:"gif", src, thumb?, alt, caption?}`,
+  `{type:"gallery", images:[{src, thumb?, alt, caption?}], aspect?}` (up to 6; `aspect` is `"3:2"` (default), `"4:3"`,
+  `"16:9"`, `"1:1"` or `"2:1"`), `{type:"video", provider:"youtube", id:"<11 chars>", title, poster?}` (a section may hold
+  several; nothing is loaded from YouTube until the visitor clicks play, then `youtube-nocookie.com` is embedded),
+  `{type:"link", label, url, note?}` (https card), `{type:"timeline", items:[{label, text}]}` (up to 12 steps, label <= 40,
+  text <= 300; a row of steps that stacks on mobile) and `{type:"callout", title?, text}` (highlighted note, text <= 1500).
+* Images: `src`, `thumb`, `poster` and `hero` must be `content/projects/<slug>/<file>` ending `.webp`, `.jpg`, `.png` or
+  `.gif`, with no `..`. `src` is the full-resolution file; `thumb` (optional, a smaller WebP) is what the page shows, falling
+  back to `src`. Gallery thumbnails and the hero fill their frame (`object-fit: cover`, so no borders or bars); single images keep
+  their natural aspect and are never upscaled. A video `poster` fills the 16:9 frame; without one the box is dark with the title.
+* **Photo library:** every image, gif, gallery item and the hero opens a lightbox with the `src` at full resolution
+  (click or the 100% button toggles real-size with scrolling/dragging; Previous/Next and arrow keys walk all images of
+  the page in reading order, counter "3 / 29"; Esc or Close returns focus to the clicked image; the page behind is locked).
+* **Editor API** (`assets/js/projects.js`, `Wiki.projects`): `limits` (the caps above), `validate(project, opts)` ->
+  `{ok, errors:[string], project:cleaned}` (same rules as rendering; `opts.allowBlob` accepts `blob:` image URLs), and
+  `renderPage(container, project, opts)` -> `{destroy()}`, which builds the whole page body into any element (opts:
+  `allowBlob`, `compact` to force the one-column layout, `scroller` for a non-window scroll container). The page itself uses
+  the same renderer. It needs `style.css`, `fonts.css` and `project.css`.
 
 ## Fonts
 
