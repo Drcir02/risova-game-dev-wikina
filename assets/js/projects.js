@@ -43,6 +43,7 @@
     var href = safeHttps(project.itch);
     itch.hidden = !href;
     if (href) itch.href = href;
+    itch.textContent = project.title.slice(0, 60) + ' on itch.io';
 
     var body = $('p-body');
     var count = 0;

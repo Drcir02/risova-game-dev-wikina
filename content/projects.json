@@ -1,7 +1,7 @@
 {
   "projects": [
-    { "slug": "last-breath", "title": "Last Breath", "itch": "https://vedasir.itch.io/", "blocks": [] },
-    { "slug": "project-2", "title": "Project 2", "itch": "https://vedasir.itch.io/", "blocks": [] },
+    { "slug": "last-breath", "title": "Last Breath", "itch": "https://vedasir.itch.io/lastbreath", "blocks": [] },
+    { "slug": "ufo-redacted", "title": "UFO:Redacted", "itch": "https://vedasir.itch.io/uforedacted", "blocks": [] },
     { "slug": "project-3", "title": "Project 3", "itch": "https://vedasir.itch.io/", "blocks": [] }
   ]
 }

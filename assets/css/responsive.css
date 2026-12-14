@@ -41,6 +41,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .subtitle { text-align: center; }
   .projects { flex: 0 0 100%; width: 100%; max-width: 1100px; margin: 0 auto; gap: 20px; }
   .project img { width: 100%; height: auto; aspect-ratio: 1751 / 307; }
+  @media (max-width: 700px) { .project img { aspect-ratio: 12 / 5; object-fit: cover; object-position: 28% center; } }
 
   /* wiki index */
   .who-link { width: auto !important; }
@@ -49,7 +50,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
   .cards {
     flex: 0 0 100%; width: 100% !important; max-width: 1100px; margin: 0 auto; height: auto !important;
-    display: grid; grid-template-columns: 1fr; gap: 40px 24px; padding: 8px 0 24px 24px; /* left: avatars overhang the card by 18px */
+    display: grid; grid-template-columns: 1fr; gap: 24px; padding: 8px 0 24px;
   }
   .card { position: relative !important; left: auto !important; top: auto !important; width: 100%; height: auto; aspect-ratio: 1; }
   .card.is-cta { padding: 0 20px; gap: 10px; }
@@ -57,7 +58,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .card.is-cta .cta-plus::before { top: 20px; }
   .card.is-cta .cta-plus::after { left: 20px; }
   .card .card-title { width: calc(100% - 56px); }
-  .card .avatar { top: auto !important; bottom: -24px; } /* design: avatars overhang the card bottom by 24px */
+  /* avatars sit INSIDE the card on small screens so nothing hangs outside the page padding */
+  .card .avatar { top: auto !important; bottom: 12px; }
+  .card .avatar.lg { left: 12px !important; }
+  .card .avatar.sm { left: 84px !important; bottom: 20px; }
+  .card .card-shade { left: 0; top: 0; width: 100%; height: 66%; }
 
   /* article panel: a full-screen overlay with its own scroll (the page behind keeps its scroll position) */
   .page > .article {
