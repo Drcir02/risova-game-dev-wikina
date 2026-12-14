@@ -2,7 +2,9 @@
 
 Do this once, in order. You need Node 18 or newer and a free Cloudflare account. Never paste a key or password into a chat or into a file in this repository.
 
-1. **Sign in to Cloudflare.** In a terminal: `cd worker`, then `npm install`, then `npx wrangler@3.114.17 login`. A browser tab opens; click Allow.
+1. **Sign in to Cloudflare.** In a terminal: `cd worker`, then `npm install`, then `node node_modules\wrangler\bin\wrangler.js login`. A browser tab opens; click Allow.
+   > Windows note: this folder is named `Portfolio&Wiki`, and the `&` breaks `npx` and `npm run` (cmd splits the PATH it builds). That is why every command here calls `node node_modules\wrangler\bin\wrangler.js ...` directly. Run them from `worker/` after `npm install`.
+
 
 2. **Create and install the GitHub App (two clicks on GitHub).**
    - Run `node setup/github-app/serve.mjs` in the project folder and open <http://127.0.0.1:8765/>.
@@ -12,12 +14,12 @@ Do this once, in order. You need Node 18 or newer and a free Cloudflare account.
 
 3. **Put the two numbers into `worker/wrangler.toml`**, under `[vars]` (they are not secret): `GITHUB_APP_ID` and `GITHUB_INSTALLATION_ID`.
 
-4. **Deploy the Worker.** In `worker/`: `npx wrangler@3.114.17 deploy`. The first time it asks you to pick a free `workers.dev` name. Copy the address it prints (`https://wiki-submit.<name>.workers.dev`). Opening it in a browser should show a line of plain text.
+4. **Deploy the Worker.** In `worker/`: `node node_modules\wrangler\bin\wrangler.js deploy`. The first time it asks you to pick a free `workers.dev` name. Copy the address it prints (`https://wiki-submit.<name>.workers.dev`). Opening it in a browser should show a line of plain text.
 
 5. **Add the private key to Cloudflare** (still in `worker/`, with the key file in the same folder or give its path):
    - The helper's file is already in the right form (first line `-----BEGIN PRIVATE KEY-----`). If you got the key from GitHub's settings page instead (first line `-----BEGIN RSA PRIVATE KEY-----`), convert it first: `openssl pkcs8 -topk8 -nocrypt -in key.pem -out key-pkcs8.pem`
-   - Git Bash or cmd: `npx wrangler@3.114.17 secret put GITHUB_APP_KEY < key-pkcs8.pem`
-   - PowerShell: `Get-Content -Raw key-pkcs8.pem | npx wrangler@3.114.17 secret put GITHUB_APP_KEY`
+   - Git Bash or cmd: `node node_modules\wrangler\bin\wrangler.js secret put GITHUB_APP_KEY < key-pkcs8.pem`
+   - PowerShell: `Get-Content -Raw key-pkcs8.pem | node node_modules\wrangler\bin\wrangler.js secret put GITHUB_APP_KEY`
    - Then delete the key file (a lost key is not a problem: generate a new one in the App's settings and repeat this step).
 
 6. **Point the site at the Worker.** Set `endpoint` in `assets/js/config.js` to the address from step 4, then commit and push.
@@ -32,7 +34,7 @@ Do this once, in order. You need Node 18 or newer and a free Cloudflare account.
    - Reject: **Close pull request** (and delete the branch). Nothing is published.
    - Take a published article down: delete its `submissions/<id>/` folder in a commit (or revert the merge).
 
-9. **Kill switch.** In `worker/wrangler.toml` set `PAUSED = "1"` and run `npx wrangler@3.114.17 deploy`; every submission now gets a polite "closed" answer. Set it back to `""` and deploy to reopen. To see what the Worker is doing: `npx wrangler@3.114.17 tail`.
+9. **Kill switch.** In `worker/wrangler.toml` set `PAUSED = "1"` and run `node node_modules\wrangler\bin\wrangler.js deploy`; every submission now gets a polite "closed" answer. Set it back to `""` and deploy to reopen. To see what the Worker is doing: `node node_modules\wrangler\bin\wrangler.js tail`.
 
 10. **Free-tier limits.** Cloudflare Workers Free: 100,000 requests a day, 10 ms of CPU and 50 outgoing calls per request (a submission uses about 15 to 25 calls). Built-in caps: 30 new submissions a day, 5 an hour per visitor, at most 20 unreviewed pull requests (change with `DAILY_LIMIT`, `IP_LIMIT_PER_HOUR`, `MAX_OPEN_PRS`). GitHub: Actions and Pages are free for a public repository. If very large articles fail with a Cloudflare "1102" error in `wrangler tail`, the 10 ms CPU limit was hit: ask Claude to switch to the lighter upload variant, or use the $5 paid plan.
 
