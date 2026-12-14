@@ -1,0 +1,43 @@
+/* ---------- Project page (#/project/<slug>) ---------- */
+/* Same visual language as the portfolio: BG_Portfolio, Poppins display title, black nav button. No animation. */
+#project {
+  min-height: 1763px;
+  background-image: url("../img/bg-portfolio.webp");
+  background-size: 1920px 1763px;
+  background-color: #929195; /* continues the image's bottom edge when the content is taller than the design */
+  padding-bottom: 85px;
+}
+#project-back { left: 91px; top: 48px; width: 172px; }
+
+.project-head { position: relative; margin: 222px 85px 0; text-align: center; }
+.project-title { white-space: normal; overflow-wrap: anywhere; outline: none; }
+.project-itch { display: inline-block; margin-top: 16px; }
+
+/* Content blocks (rendered by assets/js/blocks.js): the grey reading panel of the article page */
+.project-body {
+  position: relative; margin: 64px 85px 0; padding: 48px 67px 50px;
+  background: var(--panel); color: var(--black);
+}
+.project-body[hidden] { display: none; }
+.project-body > * { max-width: 1189px; overflow-wrap: anywhere; }
+.project-body > * + * { margin-top: 16px; }
+.project-body .a-heading { margin-top: 32px; }
+.project-body > .a-heading:first-child { margin-top: 0; }
+.project-body .a-list { padding-left: 24px; }
+.project-body .a-list li + li { margin-top: 4px; }
+.project-body .a-figure { margin-left: 0; margin-right: 0; }
+.project-body .a-image { display: block; max-width: 100%; height: auto; }
+.project-body .a-caption { margin-top: 8px; }
+
+/* Portfolio project banners are links */
+.project-link { display: block; }
+.project-link:focus-visible, .project-itch:focus-visible, #project .nav-btn:focus-visible {
+  outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #000;
+}
+
+@media (max-width: 1319px) {
+  #project { padding: 16px 16px 48px; min-height: 100vh; }
+  #project .project-head { flex: 0 0 100%; margin: 0; }
+  #project .project-title { font-size: clamp(32px, 9vw, 96px); line-height: 1.5; }
+  #project .project-body { flex: 0 0 100%; width: 100%; max-width: 900px; margin: 0 auto; padding: 24px 16px 32px; }
+}
