@@ -23,7 +23,7 @@
 .project-tagline { margin: 16px auto 0; max-width: 1200px; font: 300 28px/42px "Poppins", sans-serif; overflow-wrap: anywhere; }
 
 /* facts: a compact definition list under the tagline */
-.project-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 32px; margin: 28px auto 0; max-width: 1200px; }
+.project-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 40px; margin: 28px auto 0; max-width: 1400px; }
 .project-fact { min-width: 0; padding-left: 16px; border-left: 3px solid var(--button-border); text-align: left; }
 .project-fact dt { font: 300 16px/24px "General Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase; overflow-wrap: anywhere; }
 .project-fact dd { font: 600 18px/27px "Poppins", sans-serif; letter-spacing: -0.18px; overflow-wrap: anywhere; }

@@ -1119,10 +1119,6 @@
         {
           "label": "Input",
           "value": "Controller, Mouse & keyboard"
-        },
-        {
-          "label": "Status",
-          "value": "Finished"
         }
       ],
       "tools": [
