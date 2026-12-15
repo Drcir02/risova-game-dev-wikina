@@ -13,7 +13,7 @@
 
   var DESIGN = 1920;
   var COMPACT = window.matchMedia('(max-width: 1319px)');
-  var scroller, stage, handle = null, usingShim = false, lastProject = null, frame = 0;
+  var keptMap = [], sel = null, badge = null, grip = null, drag = null, scroller, stage, handle = null, usingShim = false, lastProject = null, frame = 0;
 
   function hasEngine() { return !!(window.Wiki && window.Wiki.projects && typeof window.Wiki.projects.renderPage === 'function'); }
 
@@ -27,7 +27,10 @@
   function mount(host) {
     scroller = host;
     stage = h('div', { id: 'stage', class: 'ad-stage' });
+    badge = h('div', { class: 'ad-pv-badge', role: 'status', hidden: 'hidden' });
+    scroller.appendChild(badge);
     scroller.appendChild(stage);
+    stage.addEventListener('click', onStageClick, true);
     if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(scroller);
     window.addEventListener('resize', fit);
     fit();
@@ -125,6 +128,7 @@
     }
     fit();
     scroller.scrollTop = top;
+    applySel();
   }
 
   function scheduleRender(project) {
@@ -132,6 +136,95 @@
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(function () { render(lastProject); });
   }
+
+  /* ---------- click to select, width handle ---------- */
+  var WIDTH_TYPES = { text: 1, list: 1, callout: 1, image: 1, gif: 1 };
+  function blockNodes(si, bi) {
+    var k = keptMap[si] ? keptMap[si].indexOf(bi) : -1;
+    if (k < 0 || !stage) return [];
+    var sec = stage.querySelector('.pj-section[data-sec="' + si + '"]');
+    return sec ? Array.prototype.slice.call(sec.querySelectorAll('[data-blk="' + si + '.' + k + '"]')) : [];
+  }
+  function modelBlock(si, bi) {
+    var p = A.store && A.store.project && A.store.project();
+    return p && p.sections && p.sections[si] && p.sections[si].blocks[bi];
+  }
+  function applySel() {
+    if (!stage) return;
+    Array.prototype.forEach.call(stage.querySelectorAll('.ad-sel'), function (n) { n.classList.remove('ad-sel'); });
+    if (grip && grip.parentNode) grip.parentNode.removeChild(grip);
+    if (!sel) { if (badge) badge.hidden = true; return; }
+    var nodes = blockNodes(sel.si, sel.bi), b = modelBlock(sel.si, sel.bi);
+    nodes.forEach(function (n) { n.classList.add('ad-sel'); });
+    if (badge) {
+      var sec = A.store.project().sections[sel.si];
+      badge.hidden = false;
+      badge.textContent = 'You are editing: section ' + (sel.si + 1) + ' (' + ((sec && sec.title) || 'Untitled') + ') / ' + (A.u.BLOCK_TYPES[b && b.type] || 'block') + ' ' + (sel.bi + 1) + (nodes.length ? '' : ' (not shown until it is complete)');
+    }
+    if (nodes[0] && b && WIDTH_TYPES[b.type]) {
+      var left = b.align === 'right';
+      grip = h('span', { class: 'ad-grip-w' + (left ? ' is-left' : ''), title: 'Drag to set the width', 'aria-hidden': 'true' });
+      grip.addEventListener('pointerdown', startDrag);
+      nodes[0].appendChild(grip);
+    }
+  }
+  function startDrag(e) {
+    if (!sel) return;
+    e.preventDefault(); e.stopPropagation();
+    var nodes = blockNodes(sel.si, sel.bi), b = modelBlock(sel.si, sel.bi);
+    if (!nodes[0] || !b) return;
+    drag = { si: sel.si, bi: sel.bi, nodes: nodes, b: b, w: b.width || 100, img: b.type === 'image' || b.type === 'gif' };
+    grip.setPointerCapture(e.pointerId);
+    grip.addEventListener('pointermove', moveDrag);
+    grip.addEventListener('pointerup', endDrag);
+    grip.addEventListener('pointercancel', endDrag);
+  }
+  function moveDrag(e) {
+    var d = drag; if (!d) return;
+    var par = d.nodes[0].parentElement.getBoundingClientRect(), r = d.nodes[0].getBoundingClientRect();
+    var px = e.clientX, w;
+    if (d.b.align === 'right') w = (par.right - px) / par.width * 100;
+    else if (d.b.align === 'center') w = 2 * Math.abs(px - (par.left + par.width / 2)) / par.width * 100;
+    else w = (px - r.left) / par.width * 100;
+    w = Math.max(20, Math.min(100, Math.round(w / 5) * 5));
+    d.w = w;
+    d.nodes.forEach(function (n) {
+      if (d.img) { n.classList.add('is-w-custom'); n.style.width = w + '%'; } else n.style.maxWidth = w + '%';
+    });
+    if (badge) badge.textContent = 'Width ' + w + '%';
+  }
+  function endDrag(e) {
+    var d = drag; drag = null;
+    if (!d) return;
+    if (grip) {
+      grip.removeEventListener('pointermove', moveDrag); grip.removeEventListener('pointerup', endDrag); grip.removeEventListener('pointercancel', endDrag);
+      try { grip.releasePointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+    }
+    if (d.w >= 100) delete d.b.width; else d.b.width = d.w;
+    A.store.changed(A.store.state.slug + ':s' + d.si + '.b' + d.bi + '.width', false);
+    if (A.forms && A.forms.sync) A.forms.sync(d.si, d.bi);
+  }
+  function onStageClick(e) {
+    if (drag) return;
+    var blk = e.target.closest && e.target.closest('.pj-section [data-blk]');
+    if (!blk || e.target.closest('.ad-grip-w')) return;
+    var sec = blk.closest('.pj-section');
+    var si = parseInt(sec.getAttribute('data-sec'), 10), k = parseInt(blk.getAttribute('data-blk').split('.')[1], 10);
+    var bi = keptMap[si] && keptMap[si][k];
+    if (isNaN(si) || bi === undefined) return;
+    e.preventDefault(); e.stopPropagation(); // editing: a click selects, it does not open the lightbox or a link
+    select(si, bi, { fromPreview: true });
+  }
+  function select(si, bi, o) {
+    sel = { si: si, bi: bi };
+    applySel();
+    if (o && o.fromPreview && A.forms && A.forms.selectBlock) A.forms.selectBlock(si, bi);
+    if (o && o.scroll) {
+      var n = blockNodes(si, bi)[0];
+      if (n) { var r = n.getBoundingClientRect(), sr = scroller.getBoundingClientRect(); if (r.top < sr.top + 40 || r.bottom > sr.bottom - 20) scroller.scrollTop += r.top - sr.top - 80; }
+    }
+  }
+  function clearSel() { sel = null; applySel(); }
 
   function scrollToSection(id, title, index) {
     if (!stage) return;
@@ -164,25 +257,27 @@
       if (bad['s' + si + '.id'] || used[s.id]) s.id = 'section-' + (si + 1);
       used[s.id] = true;
       if (bad['s' + si + '.tools']) delete s.tools;
+      var kept = [];
       s.blocks = (s.blocks || []).filter(function (b, bi) {
-        var bp = 's' + si + '.b' + bi;
+        var bp = 's' + si + '.b' + bi, ok;
         if (b.type === 'gallery') {
           b.images = (b.images || []).filter(function (g, gi) { return !has(bp + '.g' + gi); });
-          return b.images.length && !bad[bp + '.images'];
-        }
-        if (b.type === 'timeline') {
+          ok = b.images.length && !bad[bp + '.images'];
+        } else if (b.type === 'timeline') {
           b.items = (b.items || []).filter(function (t, ti) { return !has(bp + '.t' + ti); });
-          return b.items.length && !bad[bp + '.items'];
-        }
-        return !has(bp);
+          ok = b.items.length && !bad[bp + '.items'];
+        } else ok = !has(bp);
+        if (ok) kept.push(bi);
+        return ok;
       });
+      keptMap[si] = kept;
       return s;
     });
     return p;
   }
 
   A.preview = {
-    sanitize: sanitize, mount: mount, render: render, schedule: scheduleRender, fit: fit, scrollToSection: scrollToSection,
+    sanitize: sanitize, select: select, clearSelection: clearSel, mount: mount, render: render, schedule: scheduleRender, fit: fit, scrollToSection: scrollToSection,
     usingShim: function () { return usingShim; },
     validateEngine: function (project) {
       if (window.Wiki && window.Wiki.projects && typeof window.Wiki.projects.validate === 'function') {

@@ -54,9 +54,13 @@ export function validateProjects(doc) {
   function block(b, at) {
     if (!isObj(b)) { err(at, 'must be an object'); return; }
     if (b.space !== undefined && !['none', 'small', 'large', 'xlarge'].includes(b.space)) err(`${at}.space`, 'must be none, small, large or xlarge');
+    if (['text', 'list', 'callout', 'image', 'gif'].includes(b.type)) {
+      if (b.width !== undefined && !(Number.isInteger(b.width) && b.width >= 20 && b.width <= 100)) err(`${at}.width`, 'must be a whole number from 20 to 100');
+      if (b.align !== undefined && !['left', 'center', 'right'].includes(b.align)) err(`${at}.align`, 'must be left, center or right');
+    }
     switch (b.type) {
       case 'text':
-        exact(b, ['type', 'text', 'space'], at);
+        exact(b, ['type', 'text', 'space', 'width', 'align'], at);
         str(b.text, `${at}.text`, { min: 1, max: 6000, multi: true });
         break;
       case 'heading':
@@ -64,14 +68,14 @@ export function validateProjects(doc) {
         str(b.text, `${at}.text`, { min: 1, max: 150 });
         break;
       case 'list': {
-        exact(b, ['type', 'items', 'space'], at);
+        exact(b, ['type', 'items', 'space', 'width', 'align'], at);
         const items = arr(b.items, `${at}.items`, 30);
         if (items) items.forEach((it, i) => str(it, `${at}.items[${i}]`, { min: 1, max: 400 }));
         break;
       }
       case 'image':
       case 'gif':
-        exact(b, ['type', 'src', 'thumb', 'alt', 'caption', 'size', 'align', 'space'], at);
+        exact(b, ['type', 'src', 'thumb', 'alt', 'caption', 'size', 'align', 'space', 'width'], at);
         if (b.size !== undefined && !['small', 'medium', 'large', 'full'].includes(b.size)) err(`${at}.size`, 'must be small, medium, large or full');
         if (b.align !== undefined && !['left', 'center', 'right'].includes(b.align)) err(`${at}.align`, 'must be left, center or right');
         img(b.src, `${at}.src`, true);
@@ -124,7 +128,7 @@ export function validateProjects(doc) {
         break;
       }
       case 'callout':
-        exact(b, ['type', 'title', 'text', 'space'], at);
+        exact(b, ['type', 'title', 'text', 'space', 'width', 'align'], at);
         str(b.title, `${at}.title`, { max: 100, required: false });
         str(b.text, `${at}.text`, { min: 1, max: 800, multi: true });
         break;

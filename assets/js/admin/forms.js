@@ -403,6 +403,18 @@
     return [h('p', { class: 'ad-hint', text: 'Unknown block type "' + b.type + '". It is kept as it is.' })];
   }
 
+  /* a slider bound to an optional whole-number property (percent); 100 = no limit */
+  function rangeField(o) {
+    var id = nid('f');
+    var out = h('span', { class: 'ad-range-val', text: (o.value || 100) + '%' });
+    var inp = h('input', { id: id, class: 'ad-range', type: 'range', min: '20', max: '100', step: '5', 'data-f': o.key });
+    inp.value = String(o.value || 100);
+    inp.addEventListener('input', function () { var v = parseInt(inp.value, 10); out.textContent = v + '%'; o.set(v >= 100 ? 0 : v); commit(false, o.key); });
+    return h('div', { class: 'ad-field is-small' },
+      h('div', { class: 'ad-label-row' }, h('label', { class: 'ad-label', for: id, text: o.label }), out), inp,
+      o.hint ? h('p', { class: 'ad-hint', text: o.hint }) : null);
+  }
+
   var SPACE_OPTS = [['', 'Normal'], ['none', 'None'], ['small', 'Small'], ['large', 'Large'], ['xlarge', 'Extra large']];
   var SIZE_OPTS = [['', 'Natural size'], ['small', 'Small (1/4 width)'], ['medium', 'Medium (1/2 width)'], ['large', 'Large (3/4 width)'], ['full', 'Full width']];
   var ALIGN_OPTS = [['', 'Left'], ['center', 'Centre'], ['right', 'Right']];
@@ -448,6 +460,12 @@
     var P = 's' + si + '.b' + bi + '.', sec = project().sections[si];
     var row = [selectField({ key: P + 'space', label: 'Space above', value: b.space, options: SPACE_OPTS, set: function (v) { setOpt(b, 'space', v); } })];
     var acts = [];
+    if (b.type === 'text' || b.type === 'list' || b.type === 'callout' || b.type === 'image' || b.type === 'gif') {
+      row.push(rangeField({ key: P + 'width', label: 'Width', value: b.width, hint: 'Or drag the orange edge in the preview.', set: function (v) { if (v) b.width = v; else delete b.width; } }));
+    }
+    if (b.type === 'text' || b.type === 'list' || b.type === 'callout') {
+      row.push(selectField({ key: P + 'align', label: 'Position', value: b.align, options: ALIGN_OPTS, set: function (v) { setOpt(b, 'align', v); } }));
+    }
     if (b.type === 'image' || b.type === 'gif') {
       row.push(selectField({ key: P + 'size', label: 'Size', value: b.size, options: SIZE_OPTS, set: function (v) { setOpt(b, 'size', v); } }));
       row.push(selectField({ key: P + 'align', label: 'Position', value: b.align, options: ALIGN_OPTS, set: function (v) { setOpt(b, 'align', v); } }));
@@ -489,7 +507,7 @@
     var grip = h('span', { class: 'ad-grip', draggable: 'true', title: 'Drag to reorder', 'aria-hidden': 'true' });
     var up = btn('Up', function () { moveBlock(si, bi, -1); }, { small: true, act: 'up', aria: 'Move block ' + (bi + 1) + ' up', disabled: si === 0 && bi === 0 });
     var down = btn('Down', function () { moveBlock(si, bi, 1); }, { small: true, act: 'down', aria: 'Move block ' + (bi + 1) + ' down', disabled: si === p.sections.length - 1 && bi === sec.blocks.length - 1 });
-    var card = h('li', { class: 'ad-blk', 'data-blk': key },
+    var card = h('li', { class: 'ad-blk' + (ui.selected === key ? ' is-selected' : ''), 'data-blk': key },
       h('div', { class: 'ad-blk-bar' }, grip,
         h('span', { class: 'ad-blk-kind', text: u.BLOCK_TYPES[b.type] || b.type }),
         h('span', { class: 'ad-blk-sum', text: summary(b) }),
@@ -498,8 +516,38 @@
           btn('Remove', function () { removeBlock(si, bi); }, { small: true, danger: true, act: 'remove', aria: 'Remove block ' + (bi + 1) }))),
       h('div', { class: 'ad-blk-body' }, blockBody(si, bi, b), layoutFields(si, bi, b), errSlot('s' + si + '.b' + bi)));
     if (ui.insertOpen === key) card.appendChild(addMenu(si, bi + 1, 'Insert below'));
+    card.addEventListener('focusin', function () { markSelected(si, bi, card); if (A.preview) A.preview.select(si, bi, { scroll: true }); });
     wireDrag(card, grip, { kind: 'blk', si: si, bi: bi });
     return card;
+  }
+
+  function markSelected(si, bi, card) {
+    var key = si + '.' + bi;
+    if (ui.selected === key && card && card.classList.contains('is-selected')) return;
+    ui.selected = key;
+    if (!ui.host) return;
+    Array.prototype.forEach.call(ui.host.querySelectorAll('.ad-blk.is-selected'), function (n) { n.classList.remove('is-selected'); });
+    if (card) card.classList.add('is-selected');
+  }
+  /* a block was clicked in the preview: open its section, scroll to its card and highlight it */
+  function selectBlock(si, bi) {
+    var p = project(), sec = p && p.sections[si];
+    if (!sec) return;
+    ui.activeSection = si;
+    ui.selected = si + '.' + bi;
+    if (ui.collapsed[sec.id]) { ui.collapsed[sec.id] = false; renderNow(); }
+    var card = ui.host && ui.host.querySelector('[data-blk="' + si + '.' + bi + '"]');
+    if (!card) return;
+    markSelected(si, bi, card);
+    card.scrollIntoView({ block: 'center' });
+    var f = card.querySelector('.ad-blk-body :is(textarea, input:not([type="file"]):not([type="range"]), select)');
+    if (f) f.focus({ preventScroll: true });
+  }
+  /* the model changed outside the form (a drag in the preview): refresh the width slider */
+  function sync(si, bi) {
+    var r = ui.host && ui.host.querySelector('[data-f="s' + si + '.b' + bi + '.width"]');
+    var b = project().sections[si].blocks[bi];
+    if (r && b) { r.value = String(b.width || 100); if (r.previousElementSibling) { /* label row holds the value */ } var v = r.parentNode.querySelector('.ad-range-val'); if (v) v.textContent = (b.width || 100) + '%'; }
   }
 
   function addMenu(si, at, label) {
@@ -791,7 +839,7 @@
   }
 
   A.forms = {
-    ui: ui, render: render, decorate: decorate, focusField: focusField, addFiles: addFiles,
+    selectBlock: selectBlock, sync: sync, ui: ui, render: render, decorate: decorate, focusField: focusField, addFiles: addFiles,
     setHooks: function (hooks) { ui.say = hooks.say; ui.toast = hooks.toast; },
     showRequired: function (on) { ui.showRequired = !!on; }
   };

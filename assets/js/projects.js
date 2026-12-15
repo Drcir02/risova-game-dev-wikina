@@ -157,7 +157,17 @@
 
     function block(slug, b, path) {
       var c = blockInner(slug, b, path);
-      if (c && b && typeof b === 'object') enumOpt(b, 'space', SPACES, path, c);
+      if (c && b && typeof b === 'object') {
+        enumOpt(b, 'space', SPACES, path, c);
+        if (/^(text|list|callout|image|gif)$/.test(c.type)) {
+          enumOpt(b, 'align', ALIGNS, path, c);
+          var w = b.width;
+          if (w !== undefined && w !== null && w !== '') {
+            if (typeof w === 'number' && w >= 20 && w <= 100 && w === Math.round(w)) c.width = w;
+            else err(path + '.width', 'must be a whole number from 20 to 100');
+          }
+        }
+      }
       return c;
     }
 
@@ -625,8 +635,17 @@
       return box;
     }
 
-    function renderBlock(b, lazy) {
+    // si / bi: position of the block, written on every node so an editor can tell which block a click landed in
+    function renderBlock(b, lazy, si, bi) {
       var nodes = renderBlockInner(b, lazy);
+      nodes.forEach(function (n) {
+        n.setAttribute('data-blk', si + '.' + bi);
+        if (b.align) n.classList.add(ALIGNS[b.align]);
+        if (b.width) {
+          if (b.type === 'image' || b.type === 'gif') { n.classList.add('is-w-custom'); n.style.width = b.width + '%'; }
+          else n.style.maxWidth = b.width + '%';
+        }
+      });
       if (b.space && nodes[0]) nodes[0].classList.add(SPACES[b.space]);
       return nodes;
     }
@@ -748,8 +767,9 @@
         heading.tabIndex = -1;
         section.appendChild(heading);
         if (sec.tools) section.appendChild(chips(sec.tools, 'Tools used in ' + sec.title));
-        sec.blocks.forEach(function (b) {
-          renderBlock(b, index > 0).forEach(function (n) { section.appendChild(n); });
+        section.setAttribute('data-sec', String(index));
+        sec.blocks.forEach(function (b, bi) {
+          renderBlock(b, index > 0, index, bi).forEach(function (n) { section.appendChild(n); });
         });
         host.appendChild(section);
 

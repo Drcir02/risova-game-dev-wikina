@@ -304,3 +304,14 @@
 }
 
 .ad-layout { margin-top: 12px; padding-top: 12px; border-top: 2px dashed #bbb; display: grid; gap: 10px; }
+
+/* you-are-here: the block being edited is outlined the same way in the form and in the preview */
+.ad-blk.is-selected { outline: 4px solid var(--ad-orange); outline-offset: 2px; }
+.ad-pv-badge { position: sticky; top: 0; z-index: 30; padding: 6px 12px; background: var(--ad-orange); color: #000; font: 600 13px/1.3 "Poppins", sans-serif; }
+.ad-stage [data-blk] { cursor: pointer; }
+.ad-stage .ad-sel { outline: 4px solid var(--ad-orange); outline-offset: 4px; position: relative; }
+.ad-grip-w { position: absolute; top: 0; right: -14px; bottom: 0; width: 14px; background: var(--ad-orange); cursor: ew-resize; touch-action: none; z-index: 5; }
+.ad-grip-w::after { content: ""; position: absolute; left: 4px; top: calc(50% - 20px); width: 6px; height: 40px; background: #000; opacity: .6; }
+.ad-grip-w.is-left { right: auto; left: -14px; }
+.ad-range { width: 100%; accent-color: var(--ad-orange); }
+.ad-range-val { font: 600 13px/1 "Poppins", sans-serif; }

@@ -23,7 +23,7 @@
 .project-tagline { margin: 16px auto 0; max-width: 1200px; font: 300 28px/42px "Poppins", sans-serif; overflow-wrap: anywhere; }
 
 /* facts: a compact definition list under the tagline */
-.project-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 40px; margin: 28px auto 0; max-width: 1400px; }
+.project-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 32px; margin: 28px auto 0; max-width: 1200px; }
 .project-fact { min-width: 0; padding-left: 16px; border-left: 3px solid var(--button-border); text-align: left; }
 .project-fact dt { font: 300 16px/24px "General Sans", "Poppins", sans-serif; letter-spacing: 0.2px; text-transform: uppercase; overflow-wrap: anywhere; }
 .project-fact dd { font: 600 18px/27px "Poppins", sans-serif; letter-spacing: -0.18px; overflow-wrap: anywhere; }
@@ -33,7 +33,7 @@
 .project-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .project-tools .project-chips { justify-content: center; }
 .project-chip {
-  padding: 3px 14px; background: var(--black); color: var(--ink); border: 3px solid var(--button-border);
+  padding: 3px 14px; background: var(--black); color: var(--ink); border: 0; border-radius: 2px;
   font: 600 15px/22px "Poppins", sans-serif; letter-spacing: -0.15px; overflow-wrap: anywhere;
 }
 .pj-section > .project-chips { margin-top: 16px; }
@@ -96,6 +96,8 @@
 .pj-section > .is-sp-xlarge { margin-top: 72px; }
 .pj-figure.is-w-small { width: 25%; } .pj-figure.is-w-medium { width: 50%; } .pj-figure.is-w-large { width: 75%; } .pj-figure.is-w-full { width: 100%; }
 .pj-figure[class*="is-w-"] .pj-image { width: 100%; max-width: none; }
+.pj-section > .is-al-center { margin-left: auto; margin-right: auto; }
+.pj-section > .is-al-right { margin-left: auto; }
 .pj-figure.is-al-center { margin-left: auto; margin-right: auto; }
 .pj-figure.is-al-right { margin-left: auto; }
 .pj-gallery.has-cols.is-cols-1 { grid-template-columns: 1fr; }
@@ -106,6 +108,7 @@
 .pj-gallery.is-auto .pj-image { height: auto; object-fit: contain; }
 @media (max-width: 640px) {
   .pj-figure[class*="is-w-"] { width: 100%; }
+  .pj-section > [style*="max-width"] { max-width: 100% !important; }
   .pj-gallery.has-cols.is-cols-3, .pj-gallery.has-cols.is-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
