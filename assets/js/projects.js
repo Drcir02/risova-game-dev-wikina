@@ -51,12 +51,16 @@
   var IMG_EXT = /\.(webp|jpg|png|gif)$/;
   var BLOB_RE = /^blob:(null|https?:\/\/[^\/\s]+)\/[0-9a-fA-F-]{36}$/;
   var MAX = Object.freeze({
-    sections: 20, blocks: 40, text: 6000, title: 100, heading: 120, items: 30, item: 300, gallery: 6,
+    sections: 20, blocks: 40, text: 6000, title: 100, heading: 120, items: 30, item: 300, gallery: 12,
     links: 8, label: 60, note: 300, alt: 300, caption: 300, tagline: 300, status: 40,
     facts: 8, factLabel: 30, factValue: 160, tools: 12, tool: 30, sectionTools: 8,
     timeline: 12, timelineLabel: 40, timelineText: 300, calloutTitle: 100, calloutText: 1500
   });
-  var ASPECTS = { '3:2': 'is-3-2', '4:3': 'is-4-3', '16:9': 'is-16-9', '1:1': 'is-1-1', '2:1': 'is-2-1' };
+  var ASPECTS = { '3:2': 'is-3-2', '4:3': 'is-4-3', '16:9': 'is-16-9', '1:1': 'is-1-1', '2:1': 'is-2-1', 'auto': 'is-auto' };
+  // layout options (all optional): space above a block, picture width and alignment, gallery columns
+  var SPACES = { none: 'is-sp-none', small: 'is-sp-small', large: 'is-sp-large', xlarge: 'is-sp-xlarge' };
+  var SIZES = { small: 'is-w-small', medium: 'is-w-medium', large: 'is-w-large', full: 'is-w-full' };
+  var ALIGNS = { left: 'is-al-left', center: 'is-al-center', right: 'is-al-right' };
   var SECTION_OFFSET = 24; // px of air above a section after a jump
   var uid = 0;
 
@@ -136,10 +140,28 @@
       out.alt = text(item.alt, MAX.alt, path + '.alt', false);
       var cap = text(item.caption, MAX.caption, path + '.caption', false);
       if (cap) out.caption = cap;
+      if (type) {
+        enumOpt(item, 'size', SIZES, path, out);
+        enumOpt(item, 'align', ALIGNS, path, out);
+      }
       return out;
     }
 
+    // an optional field that must be one of the keys of a map
+    function enumOpt(src, key, map, path, out) {
+      var v = src[key];
+      if (v === undefined || v === null || v === '') return;
+      if (typeof v === 'string' && map.hasOwnProperty(v)) out[key] = v;
+      else err(path + '.' + key, 'must be one of ' + Object.keys(map).join(', '));
+    }
+
     function block(slug, b, path) {
+      var c = blockInner(slug, b, path);
+      if (c && b && typeof b === 'object') enumOpt(b, 'space', SPACES, path, c);
+      return c;
+    }
+
+    function blockInner(slug, b, path) {
       if (!b || typeof b !== 'object') { err(path, 'must be an object'); return null; }
       var out;
       switch (b.type) {
@@ -170,6 +192,10 @@
           if (b.aspect !== undefined && b.aspect !== null && b.aspect !== '') {
             if (typeof b.aspect === 'string' && ASPECTS.hasOwnProperty(b.aspect)) out.aspect = b.aspect;
             else err(path + '.aspect', 'must be one of ' + Object.keys(ASPECTS).join(', '));
+          }
+          if (b.columns !== undefined && b.columns !== null && b.columns !== '') {
+            if (b.columns === 1 || b.columns === 2 || b.columns === 3 || b.columns === 4) out.columns = b.columns;
+            else err(path + '.columns', 'must be 1, 2, 3 or 4');
           }
           return out;
         }
@@ -556,6 +582,8 @@
 
     function figure(item, lazy) {
       var fig = el('figure', 'pj-figure');
+      if (item.size) fig.classList.add(SIZES[item.size]);
+      if (item.align) fig.classList.add(ALIGNS[item.align]);
       fig.appendChild(zoomButton(item, 'pj-image', lazy, item.thumb || item.src));
       if (item.caption) fig.appendChild(el('figcaption', 't-p pj-caption', item.caption));
       return fig;
@@ -598,6 +626,12 @@
     }
 
     function renderBlock(b, lazy) {
+      var nodes = renderBlockInner(b, lazy);
+      if (b.space && nodes[0]) nodes[0].classList.add(SPACES[b.space]);
+      return nodes;
+    }
+
+    function renderBlockInner(b, lazy) {
       switch (b.type) {
         case 'text': return textNodes(b.text);
         case 'heading': return [el('h3', 't-h2 pj-sub', b.text)];
@@ -610,7 +644,7 @@
         case 'gif':
           return [figure(b, lazy)];
         case 'gallery': {
-          var grid = el('div', 'pj-gallery ' + ASPECTS[b.aspect || '3:2']);
+          var grid = el('div', 'pj-gallery ' + ASPECTS[b.aspect || '3:2'] + (b.columns ? ' has-cols is-cols-' + b.columns : ''));
           b.images.forEach(function (it) { grid.appendChild(figure(it, lazy)); });
           return [grid];
         }

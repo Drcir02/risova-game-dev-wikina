@@ -87,6 +87,18 @@
     return b;
   }
 
+  /* a dropdown bound to an optional property; the first option is the default and removes the property */
+  function selectField(o) {
+    var id = nid('f');
+    var sel = h('select', { id: id, class: 'ad-in', 'data-f': o.key });
+    o.options.forEach(function (op) { sel.appendChild(h('option', { value: op[0], text: op[1] })); });
+    sel.value = o.value === undefined || o.value === null ? '' : String(o.value);
+    sel.addEventListener('change', function () { o.set(sel.value); commit(false, o.key); });
+    return h('div', { class: 'ad-field is-small' },
+      h('div', { class: 'ad-label-row' }, h('label', { class: 'ad-label', for: id, text: o.label })),
+      sel, o.hint ? h('p', { class: 'ad-hint', text: o.hint }) : null);
+  }
+
   /* short strings (tool names) as removable chips */
   function chipsField(o) {
     var id = nid('c');
@@ -391,6 +403,66 @@
     return [h('p', { class: 'ad-hint', text: 'Unknown block type "' + b.type + '". It is kept as it is.' })];
   }
 
+  var SPACE_OPTS = [['', 'Normal'], ['none', 'None'], ['small', 'Small'], ['large', 'Large'], ['xlarge', 'Extra large']];
+  var SIZE_OPTS = [['', 'Natural size'], ['small', 'Small (1/4 width)'], ['medium', 'Medium (1/2 width)'], ['large', 'Large (3/4 width)'], ['full', 'Full width']];
+  var ALIGN_OPTS = [['', 'Left'], ['center', 'Centre'], ['right', 'Right']];
+  var ASPECT_OPTS = [['', 'Cropped 3:2'], ['auto', 'Natural (no crop)'], ['4:3', 'Cropped 4:3'], ['16:9', 'Cropped 16:9'], ['1:1', 'Cropped square'], ['2:1', 'Cropped 2:1']];
+  var COLS_OPTS = [['', 'Automatic'], ['1', '1 (stacked)'], ['2', '2 side by side'], ['3', '3 side by side'], ['4', '4 side by side']];
+
+  function plain(b) {
+    var o = { type: 'image', src: b.src };
+    if (b.thumb) o.thumb = b.thumb;
+    o.alt = b.alt || '';
+    if (b.caption) o.caption = b.caption;
+    return o;
+  }
+  function stripImg(g) { var o = { src: g.src, alt: g.alt || '' }; if (g.thumb) o.thumb = g.thumb; if (g.caption) o.caption = g.caption; return o; }
+  /* join this picture to the previous picture / gallery so they sit side by side */
+  function joinPrev(si, bi) {
+    var blocks = project().sections[si].blocks, prev = blocks[bi - 1], cur = blocks[bi];
+    if (prev.type === 'gallery') {
+      if (prev.images.length >= L.gallery) { ui.say('That gallery is full.'); return; }
+      prev.images.push(stripImg(cur));
+      if (prev.columns) prev.columns = Math.min(4, prev.images.length);
+      blocks.splice(bi, 1);
+    } else {
+      var g = { type: 'gallery', images: [stripImg(prev), stripImg(cur)], aspect: 'auto', columns: 2 };
+      if (prev.space) g.space = prev.space;
+      blocks.splice(bi - 1, 2, g);
+    }
+    ui.focusSel = '[data-blk="' + si + '.' + (bi - 1) + '"]';
+    structural(); ui.say('Pictures are now side by side in one gallery.');
+  }
+  /* turn a gallery back into separate picture blocks */
+  function splitGallery(si, bi) {
+    var blocks = project().sections[si].blocks, g = blocks[bi];
+    var parts = g.images.map(plain);
+    if (parts[0] && g.space) parts[0].space = g.space;
+    if (blocks.length - 1 + parts.length > L.blocks) { ui.say('Not enough room in this section for separate blocks.'); return; }
+    blocks.splice.apply(blocks, [bi, 1].concat(parts));
+    ui.focusSel = '[data-blk="' + si + '.' + bi + '"]';
+    structural(); ui.say('Gallery split into separate pictures.');
+  }
+
+  function layoutFields(si, bi, b) {
+    var P = 's' + si + '.b' + bi + '.', sec = project().sections[si];
+    var row = [selectField({ key: P + 'space', label: 'Space above', value: b.space, options: SPACE_OPTS, set: function (v) { setOpt(b, 'space', v); } })];
+    var acts = [];
+    if (b.type === 'image' || b.type === 'gif') {
+      row.push(selectField({ key: P + 'size', label: 'Size', value: b.size, options: SIZE_OPTS, set: function (v) { setOpt(b, 'size', v); } }));
+      row.push(selectField({ key: P + 'align', label: 'Position', value: b.align, options: ALIGN_OPTS, set: function (v) { setOpt(b, 'align', v); } }));
+      var prev = sec.blocks[bi - 1];
+      if (prev && (prev.type === 'image' || prev.type === 'gif' || prev.type === 'gallery') && b.src) {
+        acts.push(btn('Put next to the previous picture', function () { joinPrev(si, bi); }, { small: true, act: 'join-prev' }));
+      }
+    } else if (b.type === 'gallery') {
+      row.push(selectField({ key: P + 'columns', label: 'Pictures per row', value: b.columns, options: COLS_OPTS, set: function (v) { if (v) b.columns = parseInt(v, 10); else delete b.columns; } }));
+      row.push(selectField({ key: P + 'aspect', label: 'Picture shape', value: b.aspect, options: ASPECT_OPTS, set: function (v) { setOpt(b, 'aspect', v); } }));
+      if ((b.images || []).length) acts.push(btn('Split into separate pictures', function () { splitGallery(si, bi); }, { small: true, act: 'split-gallery' }));
+    }
+    return h('div', { class: 'ad-layout' }, h('div', { class: 'ad-grid2' }, row), acts.length ? h('div', { class: 'ad-addrow' }, acts) : null);
+  }
+
   function summary(b) {
     var s = '';
     if (b.type === 'text' || b.type === 'heading' || b.type === 'callout') s = b.text || b.title || '';
@@ -424,7 +496,7 @@
         h('span', { class: 'ad-blk-actions' }, moveTo, up, down,
           btn('+', function () { ui.insertOpen = ui.insertOpen === key ? '' : key; ui.focusSel = '[data-blk="' + key + '"] [data-act="insert"]'; renderNow(); }, { small: true, act: 'insert', aria: 'Insert a block below block ' + (bi + 1), title: 'Insert a block below' }),
           btn('Remove', function () { removeBlock(si, bi); }, { small: true, danger: true, act: 'remove', aria: 'Remove block ' + (bi + 1) }))),
-      h('div', { class: 'ad-blk-body' }, blockBody(si, bi, b), errSlot('s' + si + '.b' + bi)));
+      h('div', { class: 'ad-blk-body' }, blockBody(si, bi, b), layoutFields(si, bi, b), errSlot('s' + si + '.b' + bi)));
     if (ui.insertOpen === key) card.appendChild(addMenu(si, bi + 1, 'Insert below'));
     wireDrag(card, grip, { kind: 'blk', si: si, bi: bi });
     return card;

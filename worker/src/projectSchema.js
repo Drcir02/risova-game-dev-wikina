@@ -53,32 +53,36 @@ export function validateProjects(doc) {
   }
   function block(b, at) {
     if (!isObj(b)) { err(at, 'must be an object'); return; }
+    if (b.space !== undefined && !['none', 'small', 'large', 'xlarge'].includes(b.space)) err(`${at}.space`, 'must be none, small, large or xlarge');
     switch (b.type) {
       case 'text':
-        exact(b, ['type', 'text'], at);
+        exact(b, ['type', 'text', 'space'], at);
         str(b.text, `${at}.text`, { min: 1, max: 6000, multi: true });
         break;
       case 'heading':
-        exact(b, ['type', 'text'], at);
+        exact(b, ['type', 'text', 'space'], at);
         str(b.text, `${at}.text`, { min: 1, max: 150 });
         break;
       case 'list': {
-        exact(b, ['type', 'items'], at);
+        exact(b, ['type', 'items', 'space'], at);
         const items = arr(b.items, `${at}.items`, 30);
         if (items) items.forEach((it, i) => str(it, `${at}.items[${i}]`, { min: 1, max: 400 }));
         break;
       }
       case 'image':
       case 'gif':
-        exact(b, ['type', 'src', 'thumb', 'alt', 'caption'], at);
+        exact(b, ['type', 'src', 'thumb', 'alt', 'caption', 'size', 'align', 'space'], at);
+        if (b.size !== undefined && !['small', 'medium', 'large', 'full'].includes(b.size)) err(`${at}.size`, 'must be small, medium, large or full');
+        if (b.align !== undefined && !['left', 'center', 'right'].includes(b.align)) err(`${at}.align`, 'must be left, center or right');
         img(b.src, `${at}.src`, true);
         img(b.thumb, `${at}.thumb`, false);
         str(b.alt, `${at}.alt`, { max: 250 });
         str(b.caption, `${at}.caption`, { max: 300, multi: true, required: false });
         break;
       case 'gallery': {
-        exact(b, ['type', 'images', 'aspect'], at);
-        if (b.aspect !== undefined && !['3:2', '4:3', '16:9', '1:1', '2:1'].includes(b.aspect)) err(`${at}.aspect`, 'must be 3:2, 4:3, 16:9, 1:1 or 2:1');
+        exact(b, ['type', 'images', 'aspect', 'columns', 'space'], at);
+        if (b.columns !== undefined && ![1, 2, 3, 4].includes(b.columns)) err(`${at}.columns`, 'must be 1, 2, 3 or 4');
+        if (b.aspect !== undefined && !['3:2', '4:3', '16:9', '1:1', '2:1', 'auto'].includes(b.aspect)) err(`${at}.aspect`, 'must be 3:2, 4:3, 16:9, 1:1, 2:1 or auto');
         const list = arr(b.images, `${at}.images`, 12);
         if (list) {
           if (!list.length) err(`${at}.images`, 'needs at least one image');
@@ -95,20 +99,20 @@ export function validateProjects(doc) {
         break;
       }
       case 'video':
-        exact(b, ['type', 'provider', 'id', 'title', 'poster'], at);
+        exact(b, ['type', 'provider', 'id', 'title', 'poster', 'space'], at);
         if (b.provider !== 'youtube') err(`${at}.provider`, 'must be "youtube"');
         if (typeof b.id !== 'string' || !YT_RE.test(b.id)) err(`${at}.id`, 'must be an 11-character YouTube video id');
         str(b.title, `${at}.title`, { min: 1, max: 150 });
         img(b.poster, `${at}.poster`, false);
         break;
       case 'link':
-        exact(b, ['type', 'label', 'url', 'note'], at);
+        exact(b, ['type', 'label', 'url', 'note', 'space'], at);
         str(b.label, `${at}.label`, { min: 1, max: 100 });
         url(b.url, `${at}.url`);
         str(b.note, `${at}.note`, { max: 300, multi: true, required: false });
         break;
       case 'timeline': {
-        exact(b, ['type', 'items'], at);
+        exact(b, ['type', 'items', 'space'], at);
         const items = arr(b.items, `${at}.items`, 12);
         if (items) items.forEach((it, i) => {
           const p = `${at}.items[${i}]`;
@@ -120,7 +124,7 @@ export function validateProjects(doc) {
         break;
       }
       case 'callout':
-        exact(b, ['type', 'title', 'text'], at);
+        exact(b, ['type', 'title', 'text', 'space'], at);
         str(b.title, `${at}.title`, { max: 100, required: false });
         str(b.text, `${at}.text`, { min: 1, max: 800, multi: true });
         break;

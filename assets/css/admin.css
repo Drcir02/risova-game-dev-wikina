@@ -302,3 +302,5 @@
   .ad-rv-toast { left: 8px; right: 8px; bottom: 8px; }
   .ad-tab { padding: 0 12px; }
 }
+
+.ad-layout { margin-top: 12px; padding-top: 12px; border-top: 2px dashed #bbb; display: grid; gap: 10px; }
