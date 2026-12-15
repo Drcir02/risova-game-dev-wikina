@@ -46,7 +46,8 @@
             },
             {
               "type": "text",
-              "text": "The game was made by two of us: Kryštof Drahovzal and me. Kryštof was the main art contributor: 3D models of the boss, the player and most environment assets, the boss animations and rigging, and the design of the boss attacks."
+              "text": "The game was made by two of us: Kryštof Drahovzal and me. Kryštof was the main art contributor: 3D models of the boss, the player and most environment assets, the boss animations and rigging, and the design of the boss attacks.",
+              "width": 65
             },
             {
               "type": "heading",
@@ -89,21 +90,27 @@
           "blocks": [
             {
               "type": "text",
-              "text": "With two people and four months, We kept the plan short. Because we were learning everything on the go, the pre-production in particular does not follow the usual standards. It was built to suit this project. From the feedback of our mentor the project was well managed and he was positively suprised with the low to minimum things we cutted out/threw away. I roughly knew from the start what we need and whats possible, also the thing that we were not inventing particully anything knew helped a lot aswell. (the genre)"
+              "text": "With two people and four months, We kept the plan short. Because we were learning everything on the go, the pre-production in particular does not follow the usual standards. It was built to suit this project. From the feedback of our mentor the project was well managed and he was positively suprised with the low to minimum things we cutted out/threw away. I roughly knew from the start what we need and whats possible, also the thing that we were not inventing particully anything knew helped a lot aswell. (the genre)",
+              "width": 70
             },
             {
-              "type": "image",
-              "src": "content/projects/last-breath/a-roadmap-feb-may.webp",
-              "thumb": "content/projects/last-breath/a-roadmap-feb-may-t.webp",
-              "alt": "Roadmap slide on a dark brown background: a month rail from February to May, three phases (pre-production, production, polish) with task rows, purple milestone rows, priority stars and a progress column with checkmarks.",
-              "caption": "The roadmap slide, February to May."
-            },
-            {
-              "type": "image",
-              "src": "content/projects/last-breath/a-roadmap-mar-jun.webp",
-              "thumb": "content/projects/last-breath/a-roadmap-mar-jun-t.webp",
-              "alt": "The roadmap slide, second version, with the month rail running from March to June and the same phases and tasks.",
-              "caption": "The later roadmap version, March to June."
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/a-roadmap-feb-may.webp",
+                  "alt": "Roadmap slide on a dark brown background: a month rail from February to May, three phases (pre-production, production, polish) with task rows, purple milestone rows, priority stars and a progress column with checkmarks.",
+                  "thumb": "content/projects/last-breath/a-roadmap-feb-may-t.webp",
+                  "caption": "The roadmap slide, February to May."
+                },
+                {
+                  "src": "content/projects/last-breath/a-roadmap-mar-jun.webp",
+                  "alt": "The roadmap slide, second version, with the month rail running from March to June and the same phases and tasks.",
+                  "thumb": "content/projects/last-breath/a-roadmap-mar-jun-t.webp",
+                  "caption": "The later roadmap version, March to June."
+                }
+              ],
+              "aspect": "auto",
+              "columns": 2
             },
             {
               "type": "heading",
@@ -114,18 +121,23 @@
               "text": "I built the project presentation and maintaned updating it every week for a progress report."
             },
             {
-              "type": "image",
-              "src": "content/projects/last-breath/a-slide-pillars.webp",
-              "thumb": "content/projects/last-breath/a-slide-pillars-t.webp",
-              "alt": "Title slide with the Last Breath logo, the pitch sentence and six pillars: combat system, AAA asset quality, boss animations, polished, character controller and character animations.",
-              "caption": "Pitch and pillars slide."
-            },
-            {
-              "type": "image",
-              "src": "content/projects/last-breath/a-slide-boss-rig.webp",
-              "thumb": "content/projects/last-breath/a-slide-boss-rig-t.webp",
-              "alt": "Progress slide titled Rigged boss model with a Blender screenshot of the low-poly boss, its armature and a spear.",
-              "caption": "Progress slide: the rigged boss model in Blender."
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "content/projects/last-breath/a-slide-pillars.webp",
+                  "alt": "Title slide with the Last Breath logo, the pitch sentence and six pillars: combat system, AAA asset quality, boss animations, polished, character controller and character animations.",
+                  "thumb": "content/projects/last-breath/a-slide-pillars-t.webp",
+                  "caption": "Pitch and pillars slide."
+                },
+                {
+                  "src": "content/projects/last-breath/a-slide-boss-rig.webp",
+                  "alt": "Progress slide titled Rigged boss model with a Blender screenshot of the low-poly boss, its armature and a spear.",
+                  "thumb": "content/projects/last-breath/a-slide-boss-rig-t.webp",
+                  "caption": "Progress slide: the rigged boss model in Blender."
+                }
+              ],
+              "aspect": "auto",
+              "columns": 2
             },
             {
               "type": "heading",
@@ -133,7 +145,8 @@
             },
             {
               "type": "text",
-              "text": "Day-to-day tasks lived in a shared Google Sheets file with tabs for the learning plan, tasks, playtest feedback, polishing, etc. Items were marked with statuses such as DONE, FIXED and WIP. The boss AI was researched separately on a Miro board. And we also used Pureref when working with refferences."
+              "text": "Day-to-day tasks lived in a shared Google Sheets file with tabs for the learning plan, tasks, playtest feedback, polishing, etc. Items were marked with statuses such as DONE, FIXED and WIP. The boss AI was researched separately on a Miro board. And we also used Pureref when working with refferences.",
+              "width": 60
             }
           ]
         },
@@ -153,7 +166,8 @@
           "blocks": [
             {
               "type": "text",
-              "text": "I animated the player character in Last Breath. I did not make the rig: it is a ready-made character rig by Pierick Piccaut, and I animated on top of it.\n\nMy post-mortem slide calls it great to animate and horrible to retarget and export, and names choosing it as the biggest mistake of the project. Its advice for next time is to use the engine's rig or make a custom one; it also says I still won't rig a character myself."
+              "text": "I animated the player character in Last Breath. I did not make the rig: it is a ready-made character rig by Pierick Piccaut, and I animated on top of it.\n\nMy post-mortem slide calls it great to animate and horrible to retarget and export, and names choosing it as the biggest mistake of the project. Its advice for next time is to use the engine's rig or make a custom one; it also says I still won't rig a character myself.",
+              "width": 80
             },
             {
               "type": "gif",
@@ -180,7 +194,8 @@
             },
             {
               "type": "text",
-              "text": "Retargeting was part of the work. The three screens below are the bone-mapping lists I used in Blender: source bones on the left, target bones on the right.\n\nThe source names are deform-style bones (DEF-...). The targets are control bones of the rig (for example c_index1.l and c_neck.x). Many rows are set to None.\n\nI implemented everything in Unity myself: the animations and the Animator Controllers."
+              "text": "Retargeting was part of the work. The three screens below are the bone-mapping lists I used in Blender: source bones on the left, target bones on the right.\n\nThe source names are deform-style bones (DEF-...). The targets are control bones of the rig (for example c_index1.l and c_neck.x). Many rows are set to None.\n\nI implemented everything in Unity myself: the animations and the Animator Controllers.",
+              "width": 75
             },
             {
               "type": "gallery",
@@ -206,7 +221,8 @@
               "type": "image",
               "src": "content/projects/last-breath/anim-animator-graphs.webp",
               "alt": "Three Unity Animator state graphs: one with Attack 1 to 3 and Rec 1 to 2 states, one with Movement, Roll, Parry and Death states, and a larger graph with many states.",
-              "caption": "Animator Controllers in Unity: attack and recovery states, movement, roll, parry, consume, knockback, knockdown, death and crit."
+              "caption": "Animator Controllers in Unity: attack and recovery states, movement, roll, parry, consume, knockback, knockdown, death and crit.",
+              "width": 65
             },
             {
               "type": "text",
@@ -226,7 +242,8 @@
           "blocks": [
             {
               "type": "text",
-              "text": "My part of the environment was terrain sculpting, materials, a few models (rocks, pebbles, a human skull), foliage and the InTerra shader. My environment slide also lists using the game's narrative. The 3D models of the other environment assets are by my teammate Kryštof Drahovzal.\n\nThe arena is one open sand floor for a single boss fight."
+              "text": "My part of the environment was terrain sculpting, materials, a few models (rocks, pebbles, a human skull), foliage and the InTerra shader. My environment slide also lists using the game's narrative. The 3D models of the other environment assets are by my teammate Kryštof Drahovzal.\n\nThe arena is one open sand floor for a single boss fight.",
+              "width": 70
             },
             {
               "type": "image",
@@ -240,7 +257,8 @@
             },
             {
               "type": "text",
-              "text": "The shots show a wide sand floor with dunes, layered rock stacks at the edges and in the distance, large bones standing in the sand, spears stuck in the sand, and sandstorm haze that limits how far the player can see. The large bones and the two small figures also appear in the concept sketch for the rock formations (see Rock research).\n\nThe rock stacks are terraced: the formation logic is described in the Rock research section."
+              "text": "The shots show a wide sand floor with dunes, layered rock stacks at the edges and in the distance, large bones standing in the sand, spears stuck in the sand, and sandstorm haze that limits how far the player can see. The large bones and the two small figures also appear in the concept sketch for the rock formations (see Rock research).\n\nThe rock stacks are terraced: the formation logic is described in the Rock research section.",
+              "width": 65
             },
             {
               "type": "heading",
@@ -248,7 +266,8 @@
             },
             {
               "type": "text",
-              "text": "I sculpted the terrain and used the InTerra shader for how objects sit in it. My environment slide includes a comparison titled Object into Terrain integration: the same rocks on snowy terrain with a standard shader and with InTerra. That comparison is a demo and not from Last Breath."
+              "text": "I sculpted the terrain and used the InTerra shader for how objects sit in it. My environment slide includes a comparison titled Object into Terrain integration: the same rocks on snowy terrain with a standard shader and with InTerra. That comparison is a demo and not from Last Breath.",
+              "width": 65
             },
             {
               "type": "heading",
@@ -256,7 +275,8 @@
             },
             {
               "type": "text",
-              "text": "The foliage showcase describes choosing plants that support the composition and framing of the arena without cluttering it. The entrance view below is the first image of that showcase (see Foliage)."
+              "text": "The foliage showcase describes choosing plants that support the composition and framing of the arena without cluttering it. The entrance view below is the first image of that showcase (see Foliage).",
+              "width": 65
             },
             {
               "type": "image",
