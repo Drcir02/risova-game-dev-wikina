@@ -4,68 +4,33 @@
       "slug": "last-breath",
       "title": "Last Breath",
       "itch": "https://vedasir.itch.io/lastbreath",
-      "tagline": "A souls-like boss fight in a desert arena, made in Unity in four months by two people; I was game lead and did the implementation in the engine.",
+      "tagline": "A souls-like arena boss fight. You fight one large boss, Gholm the Unchained Beast, alone in a desert arena inside a sandstorm. Inspired by Elden Ring, Sekiro and Where Winds Meet.",
       "status": "Finished school project",
       "hero": "content/projects/last-breath/a-boss-charge.webp",
-      "links": [
-        {
-          "label": "ArtStation profile",
-          "url": "https://www.artstation.com/vertirico"
-        },
-        {
-          "label": "Last Breath - Foliage (ArtStation)",
-          "url": "https://www.artstation.com/artwork/8B2JB6"
-        },
-        {
-          "label": "Last Breath - Desert Materials (ArtStation)",
-          "url": "https://www.artstation.com/artwork/x3lkJr"
-        },
-        {
-          "label": "Last Breath on itch.io",
-          "url": "https://vedasir.itch.io/lastbreath"
-        },
-        {
-          "label": "Boss AI research board (Miro)",
-          "url": "https://miro.com/app/board/uXjVG765l3I=/?share_link_id=472398303026"
-        }
-      ],
       "sections": [
         {
           "id": "game",
           "title": "The game",
-          "tools": [
-            "Unity",
-            "Blender",
-            "Substance 3D Designer",
-            "Shader Graph",
-            "Figma"
-          ],
           "blocks": [
             {
               "type": "text",
-              "text": "Last Breath is a souls-like arena boss fight. You fight one large boss, Gholm the Unchained Beast, alone in a desert arena inside a sandstorm. The pitch from our presentation: a boss fight with the main focus on playability, epic combat and visuals, inspired by Elden Ring, Sekiro and Where Winds Meet.\n\nWe set ourselves six pillars: combat system, AAA asset quality, boss animations, polish, character controller and character animations. The stated aim was to push our limits and learn the process behind making a triple-A game."
+              "text": "Our aim was to push our limits and learn the process behind making a triple-A game."
             },
             {
               "type": "gallery",
               "aspect": "16:9",
               "images": [
                 {
-                  "src": "content/projects/last-breath/a-menu.webp",
-                  "thumb": "content/projects/last-breath/a-menu-t.webp",
-                  "alt": "Main menu of Last Breath over the desert: the LAST BREATH logo with New Game, Options, Credits and Quit Game, and a version line at the bottom.",
-                  "caption": "Main menu."
-                },
-                {
                   "src": "content/projects/last-breath/a-boss-cast.webp",
                   "thumb": "content/projects/last-breath/a-boss-cast-t.webp",
                   "alt": "The boss Gholm blurred in mid-air above the lone player in a sandstorm, with the health and stamina bars and the boss bar at the bottom.",
-                  "caption": "Gholm blurred in mid-air above the player."
+                  "caption": "Boss performing jump attack."
                 },
                 {
                   "src": "content/projects/last-breath/a-boss-charge.webp",
                   "thumb": "content/projects/last-breath/a-boss-charge-t.webp",
                   "alt": "Gholm with shield and spear charging toward the camera between layered red rock formations, with strong motion blur.",
-                  "caption": "Gholm charging toward the camera."
+                  "caption": "Boss slashing player and knocking him down."
                 },
                 {
                   "src": "content/projects/last-breath/a-you-died.webp",
@@ -76,24 +41,12 @@
               ]
             },
             {
-              "type": "video",
-              "provider": "youtube",
-              "id": "Bb2fx1DfGMc",
-              "title": "Pre-alpha gameplay (older version)",
-              "poster": "content/projects/last-breath/game-hero.webp"
-            },
-            {
-              "type": "callout",
-              "title": "About the videos",
-              "text": "The gameplay video is an older version (pre-alpha, as its YouTube title says). The screenshots above are from later builds. The finished cutscene video is in the Cutscenes section."
-            },
-            {
               "type": "heading",
-              "text": "Team and my role"
+              "text": "Team"
             },
             {
               "type": "text",
-              "text": "The game was made by two people over four months as a school project: Kryštof Drahovzal and me. Kryštof was the main art contributor: 3D models of the boss, the player and most environment assets, the boss animations and rigging, and the design of the boss attacks.\n\nI was game lead. I ran the presentations and the roadmap (see the next section), and I implemented the game in Unity. That means more than writing code: I connected all the pieces in the engine so that the whole thing worked."
+              "text": "The game was made by two of us: Kryštof Drahovzal and me. Kryštof was the main art contributor: 3D models of the boss, the player and most environment assets, the boss animations and rigging, and the design of the boss attacks."
             },
             {
               "type": "heading",
@@ -102,14 +55,19 @@
             {
               "type": "list",
               "items": [
-                "Game lead: roadmap, presentations and task tracking",
-                "Game design and technical design",
-                "Implementation in Unity: character controller, boss system and behaviour, game states, integration of all assets",
-                "Player animation and the Animator Controllers",
-                "Environment art and level design: terrain sculpting, materials in Substance Designer, foliage, some models (rocks, pebbles, a human skull), the InTerra terrain shader",
-                "Visual effects, with Shader Graph and the Particle System",
-                "UI and UX: menus, health and stamina bars, controls page",
-                "Cutscenes in Unity"
+                "Game lead",
+                "Game design",
+                "Player animations",
+                "Environment and level design",
+                "Folliage",
+                "3D Models",
+                "Materials & Textures",
+                "VFX",
+                "UI & UX",
+                "Boss Behaviour, AI",
+                "Technical art/design",
+                "Cutscenes",
+                "Coding & Implementation"
               ]
             },
             {
@@ -125,12 +83,13 @@
             "Figma",
             "Google Sheets",
             "Miro",
-            "Discord"
+            "Discord",
+            "Pureref"
           ],
           "blocks": [
             {
               "type": "text",
-              "text": "With two people and four months, I kept the plan short. I made the roadmap as a Figma slide: months on a vertical rail, phases as blocks, milestones as highlighted rows, a progress column with checkmarks and a star for the tasks we focus on most that month."
+              "text": "With two people and four months, We kept the plan short. Because we were learning everything on the go, the pre-production in particular does not follow the usual standards. It was built to suit this project. From the feedback of our mentor the project was well managed and he was positively suprised with the low to minimum things we cutted out/threw away. I roughly knew from the start what we need and whats possible, also the thing that we were not inventing particully anything knew helped a lot aswell. (the genre)"
             },
             {
               "type": "image",
@@ -138,39 +97,6 @@
               "thumb": "content/projects/last-breath/a-roadmap-feb-may-t.webp",
               "alt": "Roadmap slide on a dark brown background: a month rail from February to May, three phases (pre-production, production, polish) with task rows, purple milestone rows, priority stars and a progress column with checkmarks.",
               "caption": "The roadmap slide, February to May."
-            },
-            {
-              "type": "text",
-              "text": "The slide says it plainly: because we were learning everything on the go, the pre-production in particular does not follow the usual standards. It was built to suit this project. The same slide carries a lesson I took from the work: write every thought down, because you will not know the answer to every doubt in advance."
-            },
-            {
-              "type": "timeline",
-              "items": [
-                {
-                  "label": "Pre-production, Feb",
-                  "text": "IK, animation and rigging; a rough character controller; finding an AI solution for the boss; a modular base for the boss system (priority)."
-                },
-                {
-                  "label": "Milestone 04.03",
-                  "text": "Rough prototype (alpha)."
-                },
-                {
-                  "label": "Production, Mar to Apr",
-                  "text": "Closed testing; redo the boss as a humanoid; boss design and implementation (priority); level design and models; milestone Playable prototype (alpha 2)."
-                },
-                {
-                  "label": "Production, later tasks",
-                  "text": "Testing; cutscenes and story; UI to establish the visual identity; models, materials and animations together with gameplay for boss and player controller (priority)."
-                },
-                {
-                  "label": "Polish, Apr to May",
-                  "text": "Milestone Final prototype (beta open), testing, tweaks and post production, release."
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "text": "A second version of the slide shifts the month rail to March through June."
             },
             {
               "type": "image",
@@ -185,7 +111,7 @@
             },
             {
               "type": "text",
-              "text": "I built the project presentation in Figma on a dark, gold-accented slide style with a game screenshot as the background. It covers the pitch and pillars, concepts, the team, the tools we used and short progress updates such as the rigged boss model (the boss rig is Kryštof's work). That slide names a date, 5 May, for the finished rig so that keypose animation could start."
+              "text": "I built the project presentation and maintaned updating it every week for a progress report."
             },
             {
               "type": "image",
@@ -207,7 +133,7 @@
             },
             {
               "type": "text",
-              "text": "Day-to-day tasks lived in a shared Google Sheets file with tabs for the learning plan, tasks, playtest feedback, polishing, weekly assignments, roadmap, player controller, animations, sounds and models. Items were marked with statuses such as DONE, FIXED and WIP. The boss AI was researched separately on a Miro board."
+              "text": "Day-to-day tasks lived in a shared Google Sheets file with tabs for the learning plan, tasks, playtest feedback, polishing, etc. Items were marked with statuses such as DONE, FIXED and WIP. The boss AI was researched separately on a Miro board. And we also used Pureref when working with refferences."
             }
           ]
         },
@@ -1172,19 +1098,15 @@
       "facts": [
         {
           "label": "Type",
-          "value": "School project, game"
+          "value": "School project"
         },
         {
           "label": "Team",
-          "value": "2 people: me and Kryštof Drahovzal"
+          "value": "Richard Janiš and Kryštof Drahovzal"
         },
         {
           "label": "Duration",
-          "value": "4 months"
-        },
-        {
-          "label": "Role",
-          "value": "Game lead, game and level design, environment, UI, VFX, player animation, implementation in Unity"
+          "value": "4-5 months"
         },
         {
           "label": "Engine",
@@ -1192,11 +1114,11 @@
         },
         {
           "label": "Genre",
-          "value": "Souls-like arena boss fight"
+          "value": "Souls-like"
         },
         {
           "label": "Input",
-          "value": "PlayStation controller, or mouse and keyboard"
+          "value": "Controller, Mouse & keyboard"
         },
         {
           "label": "Status",
@@ -1212,7 +1134,9 @@
         "Figma",
         "Miro",
         "Google Sheets",
-        "Discord"
+        "Discord",
+        "Substance 3D Painter",
+        "Pureref"
       ]
     },
     {
